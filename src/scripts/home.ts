@@ -66,7 +66,7 @@ function start() {
     const span = Math.asin(clamp((vw * 0.43) / hr, 0, 0.95)) * 57.3;
     const C: Scene = { ...B, x: vw * 0.5, y: hy + hr, r: hr, az: 124, el: short ? -72 : -60, lit: 1, sigFrom: 90 + span, sigStep: -span / 4, drift: 900 };
     const C2: Scene = { ...C, az: 104, sig: 1, sigOn: 0.02, drift: 1000 };
-    const D: Scene = { ...C2, az: 58, sigOn: 9, drift: 1500 };
+    const D: Scene = { ...C2, az: 72, sigOn: 9, drift: 1500 };
     const E: Scene = { ...D, y: D.y + vh * 0.75, lit: 0, sig: 0, drift: 1900 };
     const end = document.documentElement.scrollHeight - vh;
     // before dawn: a dark globe, the star still behind it
@@ -290,7 +290,7 @@ function start() {
     root.classList.add('no-sky');
   };
   if (!sky) return hide();
-  const light = () => sky.load(canvas.dataset.relief!, canvas.dataset.disc!).then(show).catch((e) => {
+  const light = () => sky.load((Math.min(innerWidth, innerHeight) < 600 ? canvas.dataset.moonSmall! : canvas.dataset.moon!).split(' '), canvas.dataset.disc!).then(show).catch((e) => {
     console.warn('Lumenoir sky is off:', e);
     hide();
   });
@@ -299,6 +299,6 @@ function start() {
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); hide(); });
   canvas.addEventListener('webglcontextrestored', () => {
-    try { sky.restore(); show(); } catch { hide(); }
+    sky.restore().then(show).catch(hide);
   });
 }

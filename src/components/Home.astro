@@ -2,7 +2,6 @@
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Wordmark from './Wordmark.astro';
-import relief from '../assets/art/moon-relief.webp?url';
 import disc from '../assets/art/amber-disc.webp?url';
 import star from '../assets/art/amber-star.png';
 import type { ImageMetadata } from 'astro';
@@ -14,6 +13,9 @@ import { site } from '../site';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const d = t(locale);
+/** The measured surface of the moon (tools/moon.py): tilt of the ground, heights, brightness. */
+const surface = import.meta.glob<string>('../assets/moon/*.avif', { eager: true, import: 'default', query: '?url' });
+const moon = (size: 'l' | 's') => ['slope-x', 'slope-y', 'height', 'ground'].map((n) => surface[`../assets/moon/${n}-${size}.avif`]).join(' ');
 /** The app speaks the language of the page: src/assets/app/<language>/<screen>.png */
 const shots = import.meta.glob<ImageMetadata>('../assets/app/*/*.png', { eager: true, import: 'default' });
 const screen = (name: string) => shots[`../assets/app/${locale}/${name}.png`]!;
@@ -29,7 +31,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
   <script is:inline slot="head" set:html={cine} />
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
 
-  <canvas class="sky" data-sky data-relief={relief} data-disc={disc} aria-hidden="true"></canvas>
+  <canvas class="sky" data-sky data-moon={moon('l')} data-moon-small={moon('s')} data-disc={disc} aria-hidden="true"></canvas>
 
   <section class="opening" data-scene="opening">
     <div class="stage">

@@ -10,6 +10,8 @@ The official website of Lumenoir, a night alarm for iPhone and Apple Watch.
 
 Built with [Astro](https://astro.build), TypeScript, [GSAP](https://gsap.com), CSS, SVG and one hand-written WebGL shader. No trackers, no cookies, no external requests.
 
+The surface of the moon comes from NASA's Lunar Reconnaissance Orbiter ([CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA's Scientific Visualization Studio).
+
 ## Run it
 
 Needs Node.js 22.23.4 or later.

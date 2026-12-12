@@ -11,19 +11,20 @@ export interface Scene {
 
 export class Sky {
   readonly canvas: HTMLCanvasElement;
-  private gl: WebGLRenderingContext;
+  private gl: WebGL2RenderingContext;
   private u: Record<string, WebGLUniformLocation | null> = {};
   private dpr = 1;
   private ready = false;
-  private pictures: HTMLImageElement[] = [];
+  private pictures: Blob[] = [];
+  private round = 0;
 
   static create(canvas: HTMLCanvasElement): Sky | null {
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
     if (!gl) return null;
     try { return new Sky(canvas, gl); } catch (e) { console.warn('Lumenoir sky is off:', e); return null; }
   }
 
-  private constructor(canvas: HTMLCanvasElement, gl: WebGLRenderingContext) {
+  private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     this.canvas = canvas;
     this.gl = gl;
     this.init();
@@ -48,43 +49,48 @@ export class Sky {
     const loc = gl.getAttribLocation(prog, 'p');
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ['uRes', 'uDpr', 'uTime', 'uMoon', 'uLight', 'uLit', 'uStar', 'uStarLit', 'uDrift', 'uSignal', 'uMeteor', 'uRelief', 'uDisc'])
+    for (const n of ['uRes', 'uDpr', 'uTime', 'uMoon', 'uLight', 'uLit', 'uStar', 'uStarLit', 'uDrift', 'uSignal', 'uMeteor', 'uSlopeX', 'uSlopeY', 'uHeight', 'uGround', 'uDisc'])
       this.u[n] = gl.getUniformLocation(prog, n);
     this.resize();
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
   }
 
   /** Loads the surface of the moon and the fire of the star; the sky stays invisible until both are here. */
-  async load(relief: string, disc: string): Promise<void> {
-    this.pictures = await Promise.all([relief, disc].map(async (src) => {
-      const img = new Image();
-      img.src = src;
-      await img.decode();
-      return img;
+  async load(moon: string[], disc: string): Promise<void> {
+    this.pictures = await Promise.all([...moon, disc].map(async (src) => {
+      const answer = await fetch(src);
+      if (!answer.ok) throw new Error(`${src}: ${answer.status}`);
+      return answer.blob();
     }));
-    this.upload();
+    await this.upload();
   }
 
-  restore(): void {
+  async restore(): Promise<void> {
+    this.ready = false;
     this.init();
-    this.upload();
+    await this.upload();
   }
 
-  private upload(): void {
-    const gl = this.gl;
+  /** One picture after another, each unpacked away from the main thread, so the page keeps moving meanwhile. */
+  private async upload(): Promise<void> {
+    const gl = this.gl, round = ++this.round;
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    this.pictures.forEach((img, unit) => {
+    for (const [unit, blob] of this.pictures.entries()) {
+      const img = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).catch(() => createImageBitmap(blob));
+      if (round !== this.round || gl.isContextLost()) return img.close();
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      // the four pictures of the moon are grey: one channel is enough for them
+      const grey = unit < 4;
+      gl.texImage2D(gl.TEXTURE_2D, 0, grey ? gl.R8 : gl.RGB8, grey ? gl.RED : gl.RGB, gl.UNSIGNED_BYTE, img);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    });
-    gl.uniform1i(this.u.uRelief, 0);
-    gl.uniform1i(this.u.uDisc, 1);
-    this.ready = this.pictures.length === 2;
+      img.close();
+    }
+    ['uSlopeX', 'uSlopeY', 'uHeight', 'uGround', 'uDisc'].forEach((n, unit) => gl.uniform1i(this.u[n], unit));
+    this.ready = this.pictures.length === 5;
   }
 
   resize(): void {
