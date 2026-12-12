@@ -16,6 +16,7 @@ uniform vec3 uStar;      // centre x, centre y, radius
 uniform float uStarLit;
 uniform float uDrift;    // scroll parallax of the stars
 uniform vec4 uSignal;    // first angle, step, how many are lit, strength
+uniform vec4 uMeteor;    // head x, head y, length of the tail, strength
 uniform sampler2D uRelief;
 uniform sampler2D uDisc;
 
@@ -111,6 +112,16 @@ void main(){
       m+=vec3(1.,.46,.14)*uStarLit*(.9*exp(-sd*9.)*pow(1.-z,1.2)+.10*exp(-sd*2.6)*rim);
     }
     col=mix(m,col,outside);
+  }
+
+  // a meteor: a bright head and a tail that thins away behind it
+  if(uMeteor.w>.001){
+    vec2 back=normalize(vec2(-.822,-.569));
+    vec2 pm=px-uMeteor.xy;
+    float along=clamp(dot(pm,back),0.,max(uMeteor.z,1.));
+    float dist=length(pm-back*along)/uDpr;
+    float fade=1.-along/max(uMeteor.z,1.);
+    col+=vec3(.86,.9,1.)*uMeteor.w*outside*(fade*fade*exp(-dist*dist*1.1)+.5*exp(-dot(pm,pm)/(uDpr*uDpr*9.)));
   }
 
   // signals: small lights along the limb, one per interval

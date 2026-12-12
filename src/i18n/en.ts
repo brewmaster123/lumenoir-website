@@ -51,6 +51,13 @@ export const en = {
     body: 'See when the next alarm is due, end the session or record a dream. Your iPhone can stay on the nightstand.',
     alt: 'The Apple Watch app: an amber star and a ringed planet above three buttons, Indirect method, Smart alarm and Add a dream.',
   },
+  film: {
+    title: ['One night,', 'start to finish'],
+    body: 'A short film without words: evening, a signal in the night, a dream you know is a dream, and morning.',
+    label: 'A short film about a night with Lumenoir',
+    music: 'Music: Claude Debussy, “Clair de lune” (excerpt), performed by',
+    licence: 'licensed under',
+  },
   trust: {
     title: ['Your dreams are', 'your own business'],
     body: 'There is no account, no advertising and no analytics. Dreams and recordings stay on your own devices. The text of a dream goes to an AI service only if you send it there yourself.',

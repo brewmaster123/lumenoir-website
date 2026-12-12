@@ -48,7 +48,7 @@ export class Sky {
     const loc = gl.getAttribLocation(prog, 'p');
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ['uRes', 'uDpr', 'uTime', 'uMoon', 'uLight', 'uLit', 'uStar', 'uStarLit', 'uDrift', 'uSignal', 'uRelief', 'uDisc'])
+    for (const n of ['uRes', 'uDpr', 'uTime', 'uMoon', 'uLight', 'uLit', 'uStar', 'uStarLit', 'uDrift', 'uSignal', 'uMeteor', 'uRelief', 'uDisc'])
       this.u[n] = gl.getUniformLocation(prog, n);
     this.resize();
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -99,7 +99,7 @@ export class Sky {
     }
   }
 
-  draw(s: Scene, time: number): void {
+  draw(s: Scene, time: number, meteor?: { x: number; y: number; len: number; lit: number }): void {
     if (!this.ready) return;
     const { gl, u, dpr } = this, k = Math.PI / 180;
     const ce = Math.cos(s.el * k);
@@ -113,6 +113,7 @@ export class Sky {
     gl.uniform1f(u.uStarLit, s.star);
     gl.uniform1f(u.uDrift, s.drift);
     gl.uniform4f(u.uSignal, s.sigFrom * k, s.sigStep * k, s.sigOn, s.sig);
+    gl.uniform4f(u.uMeteor, (meteor?.x ?? 0) * dpr, (meteor?.y ?? 0) * dpr, (meteor?.len ?? 0) * dpr, meteor?.lit ?? 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

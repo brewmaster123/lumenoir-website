@@ -116,6 +116,7 @@ function start() {
     return out;
   }
 
+  const meteor = { next: 7, from: -9, x: 0, y: 0 };
   const rooms = { p: 0, turn: 0, at: 0 };
   const wrist = { p: 0 };
   let devices: ((time: number) => void) | null = null;
@@ -186,7 +187,7 @@ function start() {
     hand.x += (hand.tx - hand.x) * 0.03;
     hand.y += (hand.ty - hand.y) * 0.03;
     devices?.(time);
-    const still = y === last && Math.abs(hand.tx - hand.x) < 0.002;
+    const still = y === last && Math.abs(hand.tx - hand.x) < 0.002 && (time - meteor.from > 1.7 || time < meteor.from);
     last = y;
     if (target > dark.from && target < dark.to) return; // the rooms and the watch have their own light
     if (still && ++idle % 2) return; // at rest, half the frames are enough
@@ -201,7 +202,18 @@ function start() {
     }
     if (live && sky) {
       const breath = 1 + Math.sin(time * 0.42) * 0.022 + Math.sin(time * 0.17) * 0.016;
-      sky.draw({ ...s, az: s.az + hand.x * 7, el: s.el - hand.y * 5, lit: s.lit * breath, star: s.star * breath }, time);
+      // now and then a meteor crosses the sky, slowly; never the same place twice
+      if (time > meteor.next) {
+        meteor.from = time;
+        meteor.next = time + 15 + Math.random() * 16;
+        meteor.x = innerWidth * (0.08 + Math.random() * 0.6);
+        meteor.y = canvas.clientHeight * (0.05 + Math.random() * 0.3);
+      }
+      const k = (time - meteor.from) / 1.7;
+      const shot = k >= 0 && k < 1
+        ? { x: meteor.x + k * innerWidth * 0.26, y: meteor.y + k * innerWidth * 0.18, len: innerWidth * 0.11 * Math.sin(Math.PI * Math.min(1, k * 1.6)), lit: Math.sin(Math.PI * k) * 0.55 }
+        : undefined;
+      sky.draw({ ...s, az: s.az + hand.x * 7, el: s.el - hand.y * 5, lit: s.lit * breath, star: s.star * breath }, time, shot);
     }
   }
 
@@ -244,8 +256,12 @@ function start() {
     gsap.to(wrist, { p: 1, ease: 'none', scrollTrigger: { trigger: '[data-watch-screen]', start: 'top bottom', end: 'bottom top', scrub } });
 
     // words of the later scenes rise into place as they come up the screen
-    for (const sel of ['.watch-text', '.trust'])
+    for (const sel of ['.watch-text', '.film-text', '.trust'])
       gsap.fromTo(`${sel} > *`, { opacity: 0, y: 44 }, { opacity: 1, y: 0, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: sel, start: 'top 92%', end: 'top 52%', scrub } });
+    gsap.fromTo('.film-frame', { opacity: 0, y: 70, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.film-frame', start: 'top 96%', end: 'top 48%', scrub } });
+    // the small ring in the corner: how much of the night is behind
+    const phase = $('[data-phase]');
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { phase.style.setProperty('--p', self.progress.toFixed(4)); phase.classList.toggle('on', self.progress > 0.03 && self.progress < 0.985); } });
     gsap.fromTo('[data-painting]', { yPercent: -7 }, { yPercent: 9, ease: 'none', scrollTrigger: { trigger: '[data-scene="watch"]', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.fromTo('[data-goodnight] > *', { opacity: 0 }, { opacity: 1, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: '[data-goodnight]', start: 'bottom 125%', end: 'max', scrub } });
   }
