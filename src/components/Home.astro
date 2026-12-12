@@ -89,19 +89,6 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
     </div>
   </section>
 
-  <section class="film" data-scene="film">
-    <div class="film-text">
-      <h2>{d.film.title.map((l) => <span class="line">{l} </span>)}</h2>
-      <p>{d.film.body}</p>
-      <p class="credit">{d.film.music} <a href="https://soundcloud.com/laurensgoedhart/claude-debussys-clair-de-lune" rel="noopener">Laurens Goedhart</a>, {d.film.licence} <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener license">CC BY 3.0</a>.</p>
-    </div>
-    <div class="film-frame">
-      <video controls preload="none" playsinline poster={asset('film/night.jpg')} aria-label={d.film.label} width="720" height="1566">
-        <source src={asset('film/night.mp4')} type="video/mp4" />
-      </video>
-    </div>
-  </section>
-
   <span class="phase" data-phase aria-hidden="true">
     <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10" /><circle class="done" cx="12" cy="12" r="10" pathLength="1" /></svg>
   </span>
@@ -202,15 +189,6 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
   .watch-device:global(.has-3d) .watch3d { opacity: 1; }
   .watch-device:global(.has-3d) .watch-screen { visibility: hidden; }
 
-  /* ---------- the film ---------- */
-  .film { background: #000313; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, .42fr); align-items: center; min-height: 118svh; padding: 10svh var(--edge) 14svh; }
-  .film-text { max-width: 33rem; padding-right: 3rem; }
-  .film h2 { font-size: var(--d1); margin-bottom: 1.6rem; }
-  .film p { max-width: 29rem; }
-  .credit { margin-top: 1.4rem; font-size: .8125rem; line-height: 1.6; color: var(--shade); }
-  .film-frame { --h: min(84svh, 48rem); width: calc(var(--h) * .4599); border-radius: calc(var(--h) * .045); overflow: clip; box-shadow: 0 0 0 1px #ffffff14, 0 0 9rem #f9c4711f, 0 3rem 7rem #000c; background: #010412; }
-  .film-frame video { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1566; object-fit: cover; }
-
   /* how far the night has gone: a small ring that fills as the page is read */
   .phase { display: none; }
   :global(.cine) .phase { display: block; position: fixed; right: max(1.1rem, env(safe-area-inset-right)); bottom: max(1.1rem, env(safe-area-inset-bottom)); z-index: 9; width: 1.5rem; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
@@ -245,10 +223,6 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
     .night .room-light { background: radial-gradient(90vw 60vw at 50% 52%, #b161243d, #5a2d1a24 50%, transparent 76%); }
     .journal .room-light { background: radial-gradient(90vw 60vw at 62% 50%, #9fb4da2e, #4a5f9420 48%, transparent 76%), linear-gradient(#020716, #031026 60%, #010412); }
     .settings .room-light { background: radial-gradient(90vw 60vw at 60% 50%, #c98a3a33, #4c4a1c1f 46%, transparent 74%), linear-gradient(#02100f, #03171a 55%, #010a10); }
-    .film { grid-template-columns: 1fr; justify-items: center; gap: 2.2rem; padding-top: 8svh; }
-    .film-text { padding: 0; justify-self: start; }
-    .film h2 { font-size: var(--d2); margin-bottom: .8rem; }
-    .film-frame { --h: min(74svh, 170vw); }
     .watch { min-height: 130svh; }
     .painting { height: 78svh; }
     .painting :global(img) { object-position: 24% 0; }

@@ -129,13 +129,50 @@ def export(name):
 
 
 # ------------------------------------------------------------------ the phone
+def disc(name, r, depth, mat, centre, normal=(0, 1, 0), seg=48, bevel=True):
+    """A flat round piece lying against a surface: its axis is `normal`."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=depth)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    for p in me.polygons:
+        p.use_smooth = True
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    o.location = centre
+    o.rotation_euler = Vector(normal).to_track_quat('Z', 'Y').to_euler()
+    if bevel:
+        b = o.modifiers.new('bevel', 'BEVEL')
+        b.width, b.segments, b.limit_method, b.angle_limit = min(r, depth) * .22, 3, 'ANGLE', math.radians(40)
+        o.modifiers.new('normals', 'WEIGHTED_NORMAL')
+    return o
+
+
+def lens(x, y, z, big, ti, barrel, glass, iris, glint):
+    """One camera: a metal collar, a dark well, the glass, and the small bright things inside it."""
+    r = .070 if big else .052
+    disc('collar', r, .016, ti, (x, y + .008, z))
+    disc('well', r * .86, .004, barrel, (x, y + .0165, z))
+    disc('glass', r * .74, .003, glass, (x, y + .0185, z))
+    disc('iris', r * .40, .002, iris, (x, y + .0200, z), bevel=False)
+    disc('pupil', r * .22, .002, barrel, (x, y + .0206, z), bevel=False)
+    disc('glint', r * .07, .001, glint, (x - r * .30, y + .0210, z + r * .30), bevel=False)
+
+
 def phone():
     fresh()
     W, H, T, R = .716, 1.514, .086, .125
     ti = material('titanium', (.46, .44, .43), .34, 1)
     black = material('black glass', (.004, .004, .006), .08)
-    back = material('back glass', (.085, .09, .12), .42, .1)
-    lens = material('lens', (.006, .007, .012), .04)
+    back = material('back glass', (.050, .058, .085), .46, .35)          # frosted, deep blue-grey
+    plate = material('camera plate', (.060, .068, .098), .16, .45)        # the same glass, polished
+    barrel = material('barrel', (.004, .004, .005), .55)
+    glass = material('lens glass', (.012, .016, .034), .03, .2)
+    iris = material('iris', (.07, .08, .14), .18, .9)
+    glint = material('glint', (1, 1, 1), .2, 0, (1, .96, .9))
+    seam = material('antenna', (.20, .19, .19), .55, .2)
     screen = material('screen', (0, 0, 0), .12, 0, (.5, .5, .5))
     slab('body', W, H, R, -T / 2, T / 2, ti, .014)
     slab('front glass', W - .020, H - .020, R - .010, -T / 2 - .0018, -T / 2 + .004, black)
@@ -143,19 +180,35 @@ def phone():
     sh = sw * 1957 / 900
     slab('screen', sw, sh, .098, -T / 2 - .0026, -T / 2 - .0026, screen, uv=True)
     slab('island', .205, .058, .029, -T / 2 - .0034, -T / 2 - .0034, black, loc=(0, sh / 2 - .068))
-    slab('back', W - .022, H - .022, R - .011, T / 2 - .004, T / 2 + .0018, back)
-    # the camera plateau, upper left as seen from the back (so +X here)
-    px, pz = W / 2 - .215, H / 2 - .215
-    slab('plateau', .335, .335, .092, T / 2 + .0018, T / 2 + .016, back, .006, loc=(px, pz))
-    for dx, dz in ((-.078, .078), (-.078, -.078), (.078, 0)):
-        cylinder('lens ring', .066, .012, ti, (px + dx, T / 2 + .021, pz + dz))
-        cylinder('lens', .050, .004, lens, (px + dx, T / 2 + .0275, pz + dz))
-    cylinder('flash', .020, .004, material('flash', (.9, .86, .7), .5), (px + .085, T / 2 + .018, pz + .095))
+    slab('back', W - .022, H - .022, R - .011, T / 2 - .004, T / 2 + .0018, back, .0015)
+    # the camera plate, upper left as seen from the back (so +X here): raised, with a soft shoulder
+    px, pz = W / 2 - .212, H / 2 - .212
+    slab('plateau', .350, .350, .104, T / 2 + .0016, T / 2 + .0125, plate, .0075, loc=(px, pz))
+    y = T / 2 + .0125
+    lens(px - .082, y, pz + .082, True, ti, barrel, glass, iris, glint)
+    lens(px - .082, y, pz - .082, True, ti, barrel, glass, iris, glint)
+    lens(px + .074, y, pz, True, ti, barrel, glass, iris, glint)
+    disc('flash rim', .026, .004, ti, (px + .092, y + .002, pz + .100))
+    disc('flash', .020, .003, material('flash', (.95, .88, .66), .35, 0, (.5, .44, .3)), (px + .092, y + .0045, pz + .100), bevel=False)
+    disc('lidar', .022, .003, barrel, (px + .092, y + .0015, pz - .100), bevel=False)
+    disc('mic', .0055, .002, barrel, (px + .010, y + .001, pz + .118), bevel=False)
     # buttons: power on the right (as seen from the front), action and volume on the left
     for x, z, h in ((W / 2 + .003, .215, .205), (-W / 2 - .003, .46, .062), (-W / 2 - .003, .305, .125), (-W / 2 - .003, .145, .125)):
         o = slab('button', .030, h, .012, -.009, .009, ti, .003, loc=(0, 0))
         o.rotation_euler = (0, 0, math.pi / 2)
         o.location = (x, 0, z)
+    # the thin seams of the antenna in the band, and what is on the bottom edge
+    for sx in (-1, 1):
+        for z in (H / 2 - .185, -H / 2 + .185):
+            o = slab('seam', T + .003, .010, .001, -.0009, .0009, seam)
+            o.rotation_euler = (0, 0, math.pi / 2)
+            o.location = (sx * (W / 2 + .0002), 0, z)
+    port = slab('port', .090, .028, .0135, -.001, .001, barrel)
+    port.rotation_euler = (math.pi / 2, 0, 0)
+    port.location = (0, 0, -H / 2 - .0003)
+    for k in range(5):
+        for sx in (-1, 1):
+            disc('grille', .0075, .002, barrel, (sx * (.105 + k * .030), 0, -H / 2 - .0003), (0, 0, -1), 16, False)
     check_picture(os.path.join(HERE, 'phone-check.png'))
     for o in list(bpy.data.objects):
         if o.type in ('LIGHT', 'CAMERA'):
@@ -164,52 +217,108 @@ def phone():
 
 
 # ------------------------------------------------------------------ the watch
+def strap(sign, H, mat, dark, holes):
+    """One half of a soft band: it leaves the case, then bends away behind the wrist."""
+    n, L0, Rb, A = 56, .045, .30, math.radians(118)
+    half, thick = .176, .0125
+    base = H / 2 - .020
+    total = L0 + Rb * A
+    line = []
+    for k in range(n + 1):
+        s = total * k / n
+        if s < L0:
+            y, z, ty, tz = .010, s, 0.0, 1.0
+        else:
+            a = (s - L0) / Rb
+            y, z, ty, tz = .010 + Rb * (1 - math.cos(a)), L0 + Rb * math.sin(a), math.sin(a), math.cos(a)
+        line.append((y, z, ty, tz, s))
+    bm = bmesh.new()
+    rows = []
+    for y, z, ty, tz, s in line:
+        u = s / total
+        w = half * (1 - .10 * u)
+        row = []
+        for j in range(28):
+            q = 2 * math.pi * j / 28
+            c, d = math.cos(q), math.sin(q)
+            x = w * math.copysign(abs(c) ** .22, c)                    # nearly flat faces, round edges
+            off = thick * math.copysign(abs(d) ** .85, d) * (1 - .22 * (abs(x) / w) ** 6)
+            row.append(bm.verts.new((x, y - tz * off, sign * (base + z + ty * off))))
+        rows.append(row)
+    for a_, b_ in zip(rows[:-1], rows[1:]):
+        for j in range(28):
+            bm.faces.new((a_[j], a_[(j + 1) % 28], b_[(j + 1) % 28], b_[j]))
+    bm.faces.new(rows[0]); bm.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('band')
+    bm.to_mesh(me); bm.free()
+    me.materials.append(mat)
+    for p in me.polygons:
+        p.use_smooth = True
+    bpy.context.collection.objects.link(bpy.data.objects.new('band', me))
+    if holes:
+        for k in range(6):
+            s = .105 + k * .043
+            y, z, ty, tz, _ = min(line, key=lambda v: abs(v[4] - s))
+            disc('hole', .0125, .003, dark, (0, y - tz * (thick + .0002), sign * (base + z + ty * (thick + .0002))), (0, -tz, sign * ty), 20, False)
+    else:
+        y, z, ty, tz, _ = min(line, key=lambda v: abs(v[4] - .11))
+        disc('pin', .017, .008, material('pin', (.62, .62, .64), .28, 1), (0, y - tz * (thick + .003), sign * (base + z + ty * (thick + .003))), (0, -tz, sign * ty), 24)
+
+
 def watch():
     fresh()
-    W, H, T, R = .402, .486, .104, .112
-    steel = material('titanium', (.30, .30, .32), .30, 1)
-    black = material('black glass', (.004, .004, .006), .06)
-    band = material('band', (.035, .037, .05), .78)
+    W, H, T, R = .402, .486, .108, .118
+    steel = material('titanium', (.56, .55, .54), .30, 1)
+    dark_steel = material('dark titanium', (.16, .16, .17), .4, 1)
+    black = material('black glass', (.004, .004, .006), .05)
+    band = material('band', (.045, .05, .075), .86)                     # midnight fluoroelastomer
+    hole = material('hole', (.004, .004, .006), .9)
+    ceramic = material('ceramic', (.02, .02, .025), .12)
     screen = material('screen', (0, 0, 0), .10, 0, (.5, .5, .5))
-    slab('case', W, H, R, -T / 2 + .012, T / 2, steel, .020)
-    slab('glass', W - .014, H - .014, R - .007, -T / 2, -T / 2 + .016, black, .012)
-    sw = .352
+    slab('case', W, H, R, -T / 2 + .014, T / 2 - .006, steel, .026)
+    slab('glass', W - .012, H - .012, R - .006, -T / 2 - .002, -T / 2 + .018, black, .016)
+    sw = .340
     sh = sw * 1455 / 1188
-    slab('screen', sw, sh, .078, -T / 2 - .0012, -T / 2 - .0012, screen, uv=True)
-    slab('sensor', .30, .30, .15, T / 2, T / 2 + .012, black, .008)
-    cylinder('crown', .040, .036, steel, (W / 2 + .016, -.004, .085), 'X')
-    o = slab('side button', .020, .105, .009, -.012, .012, steel, .003)
+    slab('screen', sw, sh, .074, -T / 2 - .0032, -T / 2 - .0032, screen, uv=True)
+    # the back: a ceramic dome with the rings of the sensors
+    disc('dome', .168, .016, ceramic, (0, T / 2 - .002, 0), (0, 1, 0), 64)
+    disc('sensor ring', .118, .003, dark_steel, (0, T / 2 + .0068, 0), (0, 1, 0), 64, False)
+    disc('sensor', .100, .003, black, (0, T / 2 + .0075, 0), (0, 1, 0), 64, False)
+    for a in range(4):
+        q = math.pi / 4 + a * math.pi / 2
+        disc('diode', .020, .002, material('diode', (.10, .02, .02), .2), (.052 * math.cos(q), T / 2 + .0086, .052 * math.sin(q)), (0, 1, 0), 24, False)
+    # the crown with its fine ridges, a dark ring at its root and a cap
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=72, radius1=.043, radius2=.043, depth=.034)
+    for v in bm.verts:
+        ang = math.atan2(v.co.y, v.co.x)
+        if round(ang / (2 * math.pi / 72)) % 2:
+            v.co.x *= .93; v.co.y *= .93
+    me = bpy.data.meshes.new('crown')
+    bm.to_mesh(me); bm.free()
+    me.materials.append(steel)
+    crown = bpy.data.objects.new('crown', me)
+    bpy.context.collection.objects.link(crown)
+    crown.location, crown.rotation_euler = (W / 2 + .019, -.002, .088), (0, math.pi / 2, 0)
+    disc('crown root', .036, .008, dark_steel, (W / 2 + .003, -.002, .088), (1, 0, 0), 48, False)
+    disc('crown cap', .034, .004, steel, (W / 2 + .037, -.002, .088), (1, 0, 0), 48)
+    disc('crown mark', .012, .002, material('crown mark', (.75, .32, .10), .4), (W / 2 + .0395, -.002, .088), (1, 0, 0), 24, False)
+    o = slab('side button', .020, .112, .009, -.012, .012, steel, .003)
     o.rotation_euler = (0, 0, math.pi / 2)
-    o.location = (W / 2 + .003, -.004, -.075)
-    # two ends of the band, bending away behind the case
-    for s in (1, -1):
-        bm = bmesh.new()
-        n, half, thick = 26, .168, .028
-        rows = []
-        for k in range(n + 1):
-            u = k / n
-            a = u * 1.25
-            z = s * (H / 2 - .020 + .30 * math.sin(a) / 1.0)
-            y = .012 + .30 * (1 - math.cos(a))
-            w = half * (1 - .10 * u)
-            rows.append([bm.verts.new((x, y + dy, z)) for x, dy in ((-w, -thick / 2), (w, -thick / 2), (w, thick / 2), (-w, thick / 2))])
-        for a_, b_ in zip(rows[:-1], rows[1:]):
-            for i in range(4):
-                j = (i + 1) % 4
-                bm.faces.new((a_[i], a_[j], b_[j], b_[i]))
-        bm.faces.new(rows[0]); bm.faces.new(rows[-1])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        me = bpy.data.meshes.new('band')
-        bm.to_mesh(me); bm.free()
-        me.materials.append(band)
-        for p in me.polygons:
-            p.use_smooth = True
-        ob = bpy.data.objects.new('band', me)
-        bpy.context.collection.objects.link(ob)
-        bv = ob.modifiers.new('bevel', 'BEVEL')
-        bv.width, bv.segments, bv.limit_method, bv.angle_limit = .011, 4, 'ANGLE', math.radians(50)
-        ob.modifiers.new('normals', 'WEIGHTED_NORMAL')
-    check_picture(os.path.join(HERE, 'watch-check.png'), 0, 2.2)
+    o.location = (W / 2 + .0035, -.002, -.078)
+    # speaker slots and the microphone on the other side
+    for z in (.060, -.010):
+        o = slab('slot', .012, .070, .005, -.001, .001, hole)
+        o.rotation_euler = (0, 0, math.pi / 2)
+        o.location = (-W / 2 - .0006, -.002, z)
+    disc('mic', .005, .002, hole, (-W / 2 - .0006, -.002, -.085), (-1, 0, 0), 12, False)
+    # where the band slides into the case
+    for sgn in (1, -1):
+        slab('lug', .36, .030, .012, -.006, .030, dark_steel, .004, loc=(0, sgn * (H / 2 - .012)))
+    strap(1, H, band, hole, False)
+    strap(-1, H, band, hole, True)
+    check_picture(os.path.join(HERE, 'watch-check.png'), 0, 2.6)
     for o in list(bpy.data.objects):
         if o.type in ('LIGHT', 'CAMERA'):
             bpy.data.objects.remove(o)

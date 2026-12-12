@@ -256,9 +256,8 @@ function start() {
     gsap.to(wrist, { p: 1, ease: 'none', scrollTrigger: { trigger: '[data-watch-screen]', start: 'top bottom', end: 'bottom top', scrub } });
 
     // words of the later scenes rise into place as they come up the screen
-    for (const sel of ['.watch-text', '.film-text', '.trust'])
+    for (const sel of ['.watch-text', '.trust'])
       gsap.fromTo(`${sel} > *`, { opacity: 0, y: 44 }, { opacity: 1, y: 0, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: sel, start: 'top 92%', end: 'top 52%', scrub } });
-    gsap.fromTo('.film-frame', { opacity: 0, y: 70, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.film-frame', start: 'top 96%', end: 'top 48%', scrub } });
     // the small ring in the corner: how much of the night is behind
     const phase = $('[data-phase]');
     ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { phase.style.setProperty('--p', self.progress.toFixed(4)); phase.classList.toggle('on', self.progress > 0.03 && self.progress < 0.985); } });

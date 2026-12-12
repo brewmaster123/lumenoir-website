@@ -1,17 +1,42 @@
 ---
-/** English is what everyone gets first. The choice is a plain link to the same page in the other language: nothing is stored. */
+/**
+ * English is what everyone gets first. The choice is a plain link to the same page in the other
+ * language: nothing is stored. It folds into one word; a press opens the short list.
+ */
 import { languages, link, paths, t, type Locale, type PageName } from '../i18n';
-interface Props { locale: Locale; page: PageName }
-const { locale, page } = Astro.props;
+interface Props { locale: Locale; page: PageName; up?: boolean }
+const { locale, page, up = false } = Astro.props;
+const current = languages.find(({ code }) => code === locale)!.name;
 ---
-<nav class="languages" aria-label={t(locale).nav.language}>
-  {languages.map(({ code, name }) => (
-    <a href={link(code, paths[page])} lang={code} hreflang={code} aria-current={code === locale ? 'true' : undefined}>{name}</a>
-  ))}
-</nav>
+<details class:list={['languages', { up }]} data-languages>
+  <summary aria-label={`${t(locale).nav.language}: ${current}`}>
+    <span>{current}</span>
+    <svg viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" /></svg>
+  </summary>
+  <ul>
+    {languages.map(({ code, name }) => (
+      <li><a href={link(code, paths[page])} lang={code} hreflang={code} aria-current={code === locale ? 'true' : undefined}>{name}</a></li>
+    ))}
+  </ul>
+</details>
+<script>
+  // a press anywhere else, or Escape, folds the list again
+  const all = () => document.querySelectorAll<HTMLDetailsElement>('[data-languages][open]');
+  addEventListener('click', (e) => all().forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') all().forEach((d) => { d.open = false; d.querySelector('summary')?.focus(); }); });
+</script>
 <style>
-  .languages { display: flex; gap: 1.1rem; }
-  a { padding: .7rem 0; text-decoration: none; color: var(--haze); transition: color .3s; }
-  a:hover, a[aria-current] { color: var(--pearl); }
-  a[aria-current] { text-decoration: underline; text-decoration-color: var(--amber); }
+  .languages { position: relative; }
+  summary { display: flex; align-items: center; gap: .5rem; padding: .7rem 0; color: var(--pearl); cursor: pointer; list-style: none; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  svg { width: .6rem; fill: none; stroke: var(--haze); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  [open] svg { transform: rotate(180deg); }
+  ul { position: absolute; right: -.9rem; top: calc(100% - .2rem); z-index: 12; min-width: 9rem; margin: 0; padding: .35rem; list-style: none; background: #070c20f2; border: 1px solid #ffffff1a; border-radius: .8rem; box-shadow: 0 1.2rem 3rem #000a; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: unfold .28s cubic-bezier(.2, .7, .2, 1); }
+  .up ul { top: auto; bottom: calc(100% - .2rem); }
+  @keyframes unfold { from { opacity: 0; transform: translateY(-.4rem); } }
+  @media (prefers-reduced-motion: reduce) { ul { animation: none; } svg { transition: none; } }
+  a { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: .55rem .8rem; border-radius: .5rem; text-decoration: none; color: var(--haze); transition: color .3s, background-color .3s; }
+  a:hover { color: var(--pearl); background: #ffffff0d; }
+  a[aria-current] { color: var(--pearl); }
+  a[aria-current]::after { content: ''; width: .4rem; height: .4rem; border-radius: 50%; background: var(--amber); box-shadow: 0 0 .6rem var(--amber); }
 </style>
