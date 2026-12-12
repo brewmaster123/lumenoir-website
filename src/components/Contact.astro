@@ -6,5 +6,5 @@ const { locale = 'en' } = Astro.props;
 const d = t(locale).contact;
 ---
 {site.contactEmail
-  ? <p>{d.write} <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+  ? <p>{d.write} <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. {d.answers(site.supportName)}</p>
   : <p class="gap">{d.missing}</p>}

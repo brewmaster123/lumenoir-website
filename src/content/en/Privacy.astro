@@ -46,8 +46,7 @@ const contents = [
 
   <section id="who">
     <h2>Who we are</h2>
-    <p>In this policy, “we” means the developer of Lumenoir{site.developerName ? `, ${site.developerName}` : ''}.</p>
-    {!site.developerName && <p class="gap">The developer’s legal name will be added here before the app is released.</p>}
+    <p>In this policy, “we” means the developers of {site.name}, {site.developers.join(' and ')}.</p>
   </section>
 
   <section id="data">

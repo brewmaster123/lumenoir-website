@@ -68,6 +68,7 @@ export const en = {
   doc: { updated: 'Last updated', contents: 'On this page' },
   contact: {
     write: 'Write to',
+    answers: (name: string) => `${name} will answer you.`,
     missing: 'The support email address will be published here before the app is released.',
   },
   notFound: { title: 'Nothing here but the dark', body: 'This page does not exist.', link: 'Go to the home page' },

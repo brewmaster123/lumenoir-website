@@ -71,6 +71,7 @@ export const ru: Dictionary = {
   doc: { updated: 'Обновлено', contents: 'На этой странице' },
   contact: {
     write: 'Пишите на',
+    answers: (name: string) => `Вам ответит ${name}.`,
     missing: 'Адрес поддержки появится здесь до выхода приложения.',
   },
   notFound: { title: 'Здесь только темнота', body: 'Такой страницы нет.', link: 'На главную' },

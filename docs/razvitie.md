@@ -6,8 +6,9 @@
 
 | Поле | Что вписать | Где появится |
 | --- | --- | --- |
-| `contactEmail` | публичный адрес поддержки, например `'help@example.com'` | «Support» и «Privacy Policy» |
-| `developerName` | имя разработчика, как в App Store | «Privacy Policy» и подвал |
+| `contactEmail` | публичный адрес поддержки | «Support» и «Privacy Policy» |
+| `developers` | имена разработчиков | «Privacy Policy» |
+| `supportName` | кто отвечает на письма | «Support» и «Privacy Policy» |
 | `appStoreUrl` | ссылка на страницу в App Store | главная: вместо «Coming to the App Store» |
 | `appVersion` | версия, которую описывают тексты | «Support» и «Privacy Policy» |
 | `policyDate` | дата последней правки политики | «Privacy Policy» |

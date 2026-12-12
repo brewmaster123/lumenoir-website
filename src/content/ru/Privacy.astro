@@ -46,8 +46,7 @@ const contents = [
 
   <section id="who">
     <h2>Кто мы</h2>
-    <p>«Мы» в этом тексте — разработчик Lumenoir{site.developerName ? `, ${site.developerName}` : ''}.</p>
-    {!site.developerName && <p class="gap">Официальное имя разработчика появится здесь до выхода приложения.</p>}
+    <p>«Мы» в этом тексте — разработчики {site.name}: {site.developers.join(' и ')}.</p>
   </section>
 
   <section id="data">
