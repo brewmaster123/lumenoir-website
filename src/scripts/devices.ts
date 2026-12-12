@@ -1,5 +1,5 @@
 import {
-  Color, DirectionalLight, Group, Mesh, MeshStandardMaterial, NoToneMapping, PerspectiveCamera, PMREMGenerator,
+  Color, DirectionalLight, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping, PerspectiveCamera, PMREMGenerator,
   PointLight, Scene, SRGBColorSpace, TextureLoader, WebGLRenderer, type Texture,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -39,7 +39,7 @@ export async function createDevice(canvas: HTMLCanvasElement, model: string, pic
   room.dispose();
   pmrem.dispose();
 
-  const camera = new PerspectiveCamera(FOV, 1, 0.1, 50);
+  const camera = new PerspectiveCamera(FOV, 1, DIST - 4, DIST + 4);
   camera.position.set(0, 0, DIST);
 
   // the lamp of the scene, up and to the side of the viewer, and a cold edge from behind
@@ -64,21 +64,12 @@ export async function createDevice(canvas: HTMLCanvasElement, model: string, pic
   const body = new Group();
   body.add(gltf.scene);
   scene.add(body);
-  let glass: MeshStandardMaterial | null = null;
+  // The screen shows the app's picture exactly as it is: it gives its own light and takes none
+  // from the scene. (Lit like glass, it caught the lamp and looked veiled.)
+  const glass = new MeshBasicMaterial({ color: 0xffffff, toneMapped: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   gltf.scene.traverse((o) => {
     const m = o as Mesh;
-    if (!m.isMesh) return;
-    const mat = m.material as MeshStandardMaterial;
-    if (mat.name === 'screen') {
-      // the picture gives its own light, the glass over it still catches the room
-      glass = mat;
-      mat.color.set(0x000000);
-      mat.emissive.set(0xffffff);
-      mat.emissiveIntensity = 1;
-      mat.roughness = 0.72;
-      mat.metalness = 0;
-      mat.envMapIntensity = 0.14;
-    }
+    if (m.isMesh && (m.material as MeshStandardMaterial).name === 'screen') m.material = glass;
   });
   let shown = -1;
   const colour = new Color();
@@ -96,8 +87,8 @@ export async function createDevice(canvas: HTMLCanvasElement, model: string, pic
   function draw(p: Pose) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    if (glass && p.screen !== shown && maps[p.screen]) {
-      glass.emissiveMap = maps[p.screen] as Texture;
+    if (p.screen !== shown && maps[p.screen]) {
+      glass.map = maps[p.screen] as Texture;
       glass.needsUpdate = shown === -1;
       shown = p.screen;
     }

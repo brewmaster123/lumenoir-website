@@ -210,6 +210,7 @@ function start() {
     const scrub = 0.4;
     gsap.timeline({ scrollTrigger: { trigger: '[data-scene="opening"]', start: 'top top', end: 'bottom bottom', scrub } })
       .to('[data-opening-text]', { opacity: 0, y: -30, duration: 0.12, ease: 'none' }, 0.05)
+      .to('[data-cue]', { opacity: 0, duration: 0.05, ease: 'none' }, 0.01)
       .fromTo('[data-vow]', { opacity: 0 }, { opacity: 1, duration: 0.14, ease: 'none' }, 0.5)
       .to('[data-vow]', { opacity: 0, duration: 0.1, ease: 'none' }, 0.9);
     gsap.timeline({ scrollTrigger: { trigger: '[data-scene="signals"]', start: 'top 45%', end: 'bottom bottom', scrub } })
@@ -242,6 +243,9 @@ function start() {
     gsap.to(run, { p: 1, ease: 'none', onUpdate: () => setRooms(run.p), scrollTrigger: { trigger: '[data-scene="rooms"]', start: 'top top', end: 'bottom bottom', scrub } });
     gsap.to(wrist, { p: 1, ease: 'none', scrollTrigger: { trigger: '[data-watch-screen]', start: 'top bottom', end: 'bottom top', scrub } });
 
+    // words of the later scenes rise into place as they come up the screen
+    for (const sel of ['.watch-text', '.trust'])
+      gsap.fromTo(`${sel} > *`, { opacity: 0, y: 44 }, { opacity: 1, y: 0, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: sel, start: 'top 92%', end: 'top 52%', scrub } });
     gsap.fromTo('[data-painting]', { yPercent: -7 }, { yPercent: 9, ease: 'none', scrollTrigger: { trigger: '[data-scene="watch"]', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.fromTo('[data-goodnight] > *', { opacity: 0 }, { opacity: 1, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: '[data-goodnight]', start: 'bottom 125%', end: 'max', scrub } });
   }

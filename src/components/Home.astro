@@ -36,6 +36,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
         <p class="lead">{d.hero.lead}</p>
         <p class="soon">{site.appStoreUrl ? <a href={site.appStoreUrl}>{d.hero.get}</a> : d.hero.soon}</p>
       </div>
+      <span class="cue" data-cue aria-hidden="true"></span>
       <p class="vow" data-vow>{d.vow.map((l) => <span class="line">{l} </span>)}</p>
     </div>
   </section>
@@ -128,6 +129,16 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
   .vow { font: 400 var(--d1)/1.06 var(--display); }
   :global(.cine) .vow { position: absolute; left: 47vw; top: 50%; translate: 0 -50%; opacity: 0; }
 
+  /* the page opens like a curtain: first the letters, then the words, then a thread that says "go on down" */
+  @keyframes arrive { from { opacity: 0; transform: translate3d(0, 1.4rem, 0); } }
+  @keyframes thread { 0% { transform: scaleY(0); transform-origin: top; } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+  :global(.cine) .opening-text > * { animation: arrive 1.5s cubic-bezier(.2, .7, .2, 1) backwards; }
+  :global(.cine) .opening-text > :nth-child(1) { animation-delay: 1.5s; }
+  :global(.cine) .opening-text > :nth-child(2) { animation-delay: 1.75s; }
+  :global(.cine) .opening-text > :nth-child(3) { animation-delay: 2s; }
+  .cue { display: none; }
+  :global(.cine) .cue { display: block; position: absolute; left: 50%; bottom: 0; width: 1px; height: clamp(2.5rem, 7vh, 4.5rem); background: linear-gradient(transparent, var(--haze)); animation: thread 3.6s cubic-bezier(.6, 0, .3, 1) 2.8s infinite backwards; }
+
   /* ---------- signals ---------- */
   :global(.cine) .signals { height: 262svh; }
   :global(.cine) .signals .stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
@@ -190,6 +201,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
     .opening .stage { align-items: start; padding-top: clamp(7.5rem, 15svh, 9rem); }
     .opening-text { left: var(--edge); right: auto; width: auto; max-width: min(25rem, calc(100vw - var(--edge) * 2)); bottom: max(2rem, env(safe-area-inset-bottom)); }
     .tagline { font-size: 1.875rem; margin-bottom: .7rem; }
+    :global(.cine) .cue { left: auto; right: var(--edge); }
     .soon { margin-top: .8rem; }
     :global(.cine) .vow { left: var(--edge); top: auto; bottom: 13svh; translate: none; }
     .signals-text, .trust { grid-template-columns: 1fr; gap: 1.4rem; }
