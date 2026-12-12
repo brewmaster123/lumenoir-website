@@ -66,11 +66,16 @@ const date = updated && new Intl.DateTimeFormat(locale, { dateStyle: 'long', tim
   .prose :global(details > div) { padding: 0 2.4rem 1.6rem 0; }
 
   @media (max-width: 899px) {
-    header { min-height: min(74svh, 40rem); padding-top: 9rem; }
-    .moon { width: 100vw; right: -36vw; top: min(2vw, 1rem); }
+    header { min-height: 0; padding-top: min(94vw, 32rem); }
+    .moon { width: min(100vw, 34rem); right: max(-36vw, -12rem); top: min(2vw, 1rem); }
     .body { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
     .contents { position: static; margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid #8e8cab3d; }
     .contents a { padding: .55rem 0; }
     .prose :global(details > div) { padding-right: 0; }
+  }
+  @media (max-height: 559px) and (max-width: 899px) and (min-aspect-ratio: 1/1) {
+    header { padding-top: 7rem; }
+    .intro { max-width: 55vw; }
+    .moon { width: 60vw; right: -24vw; top: 2rem; }
   }
 </style>
