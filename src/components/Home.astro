@@ -7,6 +7,8 @@ import disc from '../assets/art/amber-disc.webp?url';
 import star from '../assets/art/amber-star.png';
 import type { ImageMetadata } from 'astro';
 import { asset, link, t, type Locale } from '../i18n';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { site } from '../site';
 
 interface Props { locale: Locale }
@@ -15,6 +17,8 @@ const d = t(locale);
 /** The app speaks the language of the page: src/assets/app/<language>/<screen>.png */
 const shots = import.meta.glob<ImageMetadata>('../assets/app/*/*.png', { eager: true, import: 'default' });
 const screen = (name: string) => shots[`../assets/app/${locale}/${name}.png`]!;
+/** A model gets a new address whenever its file changes, so a browser never shows an old one from its cache. */
+const model = (name: string) => `${asset(`models/${name}.glb`)}?v=${createHash('sha1').update(readFileSync(`public/models/${name}.glb`)).digest('hex').slice(0, 10)}`;
 const ld = {
   '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, inLanguage: locale,
   url: new URL(link(locale), Astro.site).href, description: d.meta.description,
@@ -67,7 +71,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
           </div>
         </article>
       ))}
-      <canvas class="phone3d" data-phone3d data-model={asset('models/phone.glb')} aria-hidden="true"></canvas>
+      <canvas class="phone3d" data-phone3d data-model={model('phone')} aria-hidden="true"></canvas>
     </div>
   </section>
 
@@ -84,7 +88,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
         <div class="watch-screen" data-watch-screen>
           <Picture src={screen('watch')} alt={d.watch.alt} formats={['avif', 'webp']} widths={[396, 792, 1188]} sizes="(min-width: 800px) 300px, 60vw" quality={72} />
         </div>
-        <canvas class="watch3d" data-watch3d data-model={asset('models/watch.glb')} aria-hidden="true"></canvas>
+        <canvas class="watch3d" data-watch3d data-model={model('watch')} aria-hidden="true"></canvas>
       </div>
     </div>
   </section>
