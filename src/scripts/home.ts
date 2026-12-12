@@ -164,14 +164,18 @@ function start() {
         const box = watchEl.querySelector<HTMLElement>('[data-watch-screen]')!.getBoundingClientRect();
         watch.draw({
           x: box.left - stage.left + box.width / 2, y: box.top - stage.top + box.height / 2, h: box.height,
-          yaw: 34 - 52 * ease(clamp(wrist.p * 1.25)) + Math.sin(time * 0.29) * 1.8 + hand.x * 8,
+          yaw: 9 + (innerWidth < 700 ? 11 : 18) - (innerWidth < 700 ? 38 : 47) * ease(clamp(wrist.p * 1.25)) + Math.sin(time * 0.29) * 1.8 + hand.x * 8,
           pitch: 4 + Math.sin(time * 0.21) * 1 + hand.y * 6,
           screen: 0, lamp: [1, 0.74, 0.44], power: 0.9,
         });
       }
     };
-    roomsEl.classList.add('has-3d');
-    watchEl.classList.add('has-3d');
+    for (const [el, cv, device] of [[roomsEl, phoneCanvas, phone], [watchEl, watchCanvas, watch]] as const) {
+      el.classList.add('has-3d');
+      // a lost graphics context: the flat picture steps in until it is back
+      cv.addEventListener('webglcontextlost', () => el.classList.remove('has-3d'));
+      cv.addEventListener('webglcontextrestored', () => { device.relight(); el.classList.add('has-3d'); });
+    }
   }
 
   let y = scrollY, last = -1, live = false, idle = 0;
