@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { link, t } from '../i18n';
+const d = t('en');
+---
+<Base locale="en" title={`${d.notFound.title} · Lumenoir`} description={d.notFound.body}>
+  <section>
+    <h1>{d.notFound.title}</h1>
+    <p>{d.notFound.body} <a href={link('en')}>{d.notFound.link}</a></p>
+  </section>
+</Base>
+<style>
+  section { min-height: 82svh; display: grid; align-content: center; gap: 1.8rem; padding: 8rem var(--edge) 2rem; }
+  h1 { font-size: var(--d1); max-width: 12ch; }
+</style>

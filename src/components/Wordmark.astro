@@ -1,0 +1,39 @@
+---
+/**
+ * The approved Lumenoir letters set as two words, light over dark: LUME and NOIR.
+ * The O is left open: the real moon of the sky stands there. Its place is .wordmark-o
+ * (centre 1273, 1315 and radius 390 in this viewBox, the proportions of the logo).
+ */
+import { Image } from 'astro:assets';
+import moon from '../assets/art/moon-still.png';
+---
+<div class="wordmark" data-wordmark aria-hidden="true">
+  <svg viewBox="0 -10 2700 1715" focusable="false">
+    <defs>
+      <radialGradient id="noir-ink" gradientUnits="userSpaceOnUse" cx="1150" cy="1420" r="1750">
+        <stop offset=".24" stop-color="#f6c98c" /><stop offset=".44" stop-color="#c3a59f" /><stop offset=".68" stop-color="#9c9ab6" /><stop offset="1" stop-color="#7f7d9c" />
+      </radialGradient>
+      <radialGradient id="lume-ink" gradientUnits="userSpaceOnUse" cx="1150" cy="1420" r="1750">
+        <stop offset=".34" stop-color="#f6dcb6" /><stop offset=".62" stop-color="#e8e5ec" />
+      </radialGradient>
+    </defs>
+    <path class="lume" d="M0 0H33V721H265V750H0V0Z" />
+    <path class="lume" d="M541 545V0H574V544Q574 604 599 648Q624 693 668 717Q711 741 765 741Q819 741 862 718Q906 694 930 650Q955 605 955 544V0H988V543Q988 612 960 664Q932 715 882 742Q831 770 766 770Q701 770 650 742Q599 715 570 664Q541 613 541 545Z" />
+    <path class="lume" d="M2091 0V750H2058V48L1704 764L1352 39V750H1319V0H1366L1704 696L2045 0H2091Z" />
+    <path class="lume" d="M2425 0H2694V29H2458V437H2655V466H2458V721H2694V750H2425V0Z" />
+    <path class="noir" d="M29 1015V1690H0V929L552 1614V940H581V1701L29 1015Z" />
+    <path class="noir" d="M1992 940H2025V1690H1992V940Z" />
+    <path class="noir" d="M2392 940H2435Q2552 940 2616 1002Q2679 1064 2679 1179Q2679 1245 2648 1300Q2616 1355 2562 1386Q2508 1418 2443 1418H2436L2694 1690H2651L2424 1452V1690H2392V940ZM2442 1389Q2499 1389 2546 1361Q2593 1333 2620 1286Q2647 1238 2647 1180Q2647 1079 2592 1024Q2538 969 2437 969H2424V1389H2442Z" />
+  </svg>
+  <span class="wordmark-o" data-moon-slot><Image src={moon} alt="" widths={[360, 720, 1000]} sizes="(min-width: 800px) 400px, 60vw" format="avif" quality={70} loading="eager" fetchpriority="high" /></span>
+</div>
+<style>
+  .wordmark { position: relative; width: var(--mark-w); transform-origin: 47.148% 77.26%; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .lume { fill: url(#lume-ink); }
+  .noir { fill: url(#noir-ink); }
+  .wordmark-o { position: absolute; left: 47.148%; top: 77.26%; width: calc(100% * 780 / 2700); aspect-ratio: 1; transform: translate(-50%, -50%); }
+  /* the still picture spans 1.5 moon radii each side, so its halo is not cut */
+  .wordmark-o :global(img) { position: absolute; inset: -25%; width: 150%; height: 150%; max-width: none; transition: opacity .9s ease; }
+  .wordmark-o:global(.lit) :global(img) { opacity: 0; }
+</style>

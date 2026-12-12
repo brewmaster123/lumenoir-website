@@ -1,0 +1,172 @@
+---
+/** Every statement here was checked against the source code of Lumenoir 1.1 (32). Re-check it when the app changes. */
+import Document from '../../layouts/Document.astro';
+import Contact from '../../components/Contact.astro';
+import { site } from '../../site';
+
+const contents = [
+  { id: 'short', label: 'In short' },
+  { id: 'who', label: 'Who we are' },
+  { id: 'data', label: 'What the app works with' },
+  { id: 'health', label: 'Apple Health' },
+  { id: 'body', label: 'Heart rate and movement' },
+  { id: 'voice', label: 'Microphone and voice' },
+  { id: 'ai', label: 'AI Dream Analysis' },
+  { id: 'watch', label: 'iPhone and Apple Watch' },
+  { id: 'storage', label: 'Storage and backups' },
+  { id: 'delete', label: 'Keeping and deleting' },
+  { id: 'permissions', label: 'Permissions' },
+  { id: 'third', label: 'Third parties' },
+  { id: 'website', label: 'This website' },
+  { id: 'changes', label: 'Changes' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+<Document
+  locale="en"
+  page="privacy"
+  title="Privacy Policy · Lumenoir"
+  heading="Privacy Policy"
+  description="What Lumenoir does with your dreams, recordings and sleep history: where they are kept, when anything leaves your device, and how to delete them."
+  intro="Lumenoir does not send us your dreams, your recordings, your alarms or your health data. This page explains where they are kept and the one feature that can send a dream elsewhere, when you ask it to."
+  updated={site.policyDate}
+  contents={contents}
+>
+  <section id="short">
+    <h2>In short</h2>
+    <ul>
+      <li>There is no account, no advertising, no tracking and no analytics. The app contains no third-party software kits.</li>
+      <li>We run no server that receives data from the app.</li>
+      <li>Your alarms, dreams and recordings are stored on your iPhone. A dream recorded on Apple Watch moves to your iPhone.</li>
+      <li>If you choose to send a dream to an AI service, its text leaves your device and goes to that service.</li>
+      <li>Lumenoir does not read your heart rate or movement.</li>
+    </ul>
+    <p>This policy describes Lumenoir {site.appVersion} for iPhone and Apple Watch, and this website.</p>
+  </section>
+
+  <section id="who">
+    <h2>Who we are</h2>
+    <p>In this policy, “we” means the developer of Lumenoir{site.developerName ? `, ${site.developerName}` : ''}.</p>
+    {!site.developerName && <p class="gap">The developer’s legal name will be added here before the app is released.</p>}
+  </section>
+
+  <section id="data">
+    <h2>What the app works with</h2>
+    <p>Lumenoir uses the following information to do its job. None of it is sent to us.</p>
+    <ul>
+      <li><strong>Alarms and sessions:</strong> times, days, names, the chosen sound, duration and volume, and the interval between signals.</li>
+      <li><strong>The dream journal:</strong> your voice notes, their dates and, if you ask for it, their text. Dreams typed in earlier versions are kept as text.</li>
+      <li><strong>Nights saved by earlier versions,</strong> if you have any: their times, the heart rate, breathing and sound estimates recorded then, and your feedback, notes and recordings. Version {site.appVersion} adds no new readings.</li>
+      <li><strong>Your own sounds:</strong> voice cues you record and audio files you add.</li>
+      <li><strong>Sleep history:</strong> read from Apple Health, only with your permission.</li>
+      <li><strong>Settings and a technical log:</strong> your language and preferences, and a log of signal events with times, internal identifiers, sound file names and error messages. The log does not contain the text of your dreams or the names of your alarms. Apart from your own device backups, it leaves your device only if you share it yourself from Settings, “Test log”.</li>
+    </ul>
+  </section>
+
+  <section id="health">
+    <h2>Apple Health</h2>
+    <p>If you tap “Sleep history from Health” in Settings and give permission, Lumenoir reads one type of data: <strong>sleep analysis</strong>. This covers the time you were asleep or awake and the sleep stages, if recorded. The app looks at about the last 36 hours and uses only entries recorded by Apple Watch.</p>
+    <p>It uses this data for one purpose: to draw the sleep chart in your Journal.</p>
+    <ul>
+      <li>Lumenoir writes nothing to Apple Health.</li>
+      <li>It does not save the sleep data. The chart is read again when you open the app.</li>
+      <li>It does not send the data to us, to Apple Watch or to an AI service.</li>
+      <li>Health data is never used for advertising, marketing or data mining, and it is never sold or given to anyone.</li>
+    </ul>
+    <p>You can withdraw the permission in the Health app at any time. Alarms and night signals work without access to Apple Health.</p>
+  </section>
+
+  <section id="body">
+    <h2>Heart rate and movement</h2>
+    <p>Lumenoir {site.appVersion} does not read your heart rate, your breathing or motion data from iPhone or Apple Watch, and it does not detect sleep stages. Night signals run by the clock. Readings saved by an earlier version stay in your Journal until you delete your history. If a future version needs any of this data, it will ask for your permission first, and we will update this policy before that version is released.</p>
+  </section>
+
+  <section id="voice">
+    <h2>Microphone and voice</h2>
+    <p>The microphone is used only after you start a recording: a note about a dream, on iPhone or Apple Watch, or a voice cue for your signals. Lumenoir does not listen while you sleep. While a session is running, an alarm is set for the coming hours or a test signal is waiting, it plays a silent sound so that it can stop each signal on time. This is playback, not recording.</p>
+    <p>On iOS 26 or later, voice notes can be turned into text. This uses Apple’s speech recognition on your iPhone, and the app does not send the recording anywhere. iOS may need to download a language from Apple the first time. Transcription starts when you tap “Turn voice into text” or when you open AI Dream Analysis for a dream, or for all dreams, with voice notes not yet in text.</p>
+  </section>
+
+  <section id="ai">
+    <h2>AI Dream Analysis</h2>
+    <p>This feature is optional, and it is the only one that sends what you have written or said to someone else. Nothing is sent until you tap the name of a service: <strong>ChatGPT</strong>, <strong>Claude</strong>, <strong>Google AI</strong> or <strong>DeepSeek</strong>.</p>
+    <h3>What is sent</h3>
+    <p>The text of the dream you chose, including the text of its voice notes, together with a short request to analyse it. If you choose to send all dreams, the text of each one is sent with its date. The app does not add your name, your recordings, your health data or your alarms. The dream itself may, of course, contain personal details, so think about what it says before you send it.</p>
+    <h3>How it is sent</h3>
+    <ul>
+      <li>For ChatGPT, Claude and Google AI, the app opens a link to the service with the text inside it. The service can receive the text as soon as the link opens, before you press Send. The link may also stay in your browser history.</li>
+      <li>For DeepSeek, and for any text too long for a link, the text is copied. You paste it into the service yourself.</li>
+      <li>Whichever service you tap, the text is also copied to the clipboard of this iPhone. That copy expires after 10 minutes.</li>
+    </ul>
+    <h3>After it is sent</h3>
+    <p>The service handles the text under its own privacy policy, and we cannot see it, change it or take it back. To delete it, use that service’s own settings. If you do not want to share your dreams, do not use this feature. Everything else in Lumenoir works without it.</p>
+    <ul>
+      <li><a href="https://openai.com/policies/privacy-policy/" rel="noopener">OpenAI, ChatGPT</a> (Europe has its own version, linked at the top of that page)</li>
+      <li><a href="https://www.anthropic.com/legal/privacy" rel="noopener">Anthropic, Claude</a></li>
+      <li><a href="https://policies.google.com/privacy" rel="noopener">Google</a></li>
+      <li><a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" rel="noopener">DeepSeek</a></li>
+    </ul>
+  </section>
+
+  <section id="watch">
+    <h2>iPhone and Apple Watch</h2>
+    <p>The two apps talk to each other through Apple’s own connection between the devices. Your iPhone sends the watch the times and names of upcoming signals, the app’s language and the state of the session. The watch sends back your commands and the dreams you record on it.</p>
+    <p>A dream recorded on the watch stays there until your iPhone has received it, and is then removed from the watch.</p>
+  </section>
+
+  <section id="storage">
+    <h2>Storage and backups</h2>
+    <p>Lumenoir keeps its data in its own storage on your device, protected by the security of iOS and watchOS.</p>
+    <p>Your alarms, journal, voice notes and sounds are marked to be left out of iPhone backups, including iCloud Backup. Please do not rely on a backup to restore them. Some smaller files, such as preferences, the list of scheduled signals with their names, the technical log, and dreams still waiting on the watch, are not marked this way and may be included in your own device backups.</p>
+  </section>
+
+  <section id="delete">
+    <h2>Keeping and deleting</h2>
+    <p>Your dreams and recordings stay on your device until you delete them. We hold no copy, so we cannot restore them or delete them for you.</p>
+    <ul>
+      <li><strong>One dream:</strong> open it in the Journal and tap “Delete dream”.</li>
+      <li><strong>One voice note:</strong> tap the bin beside it, then “Save dream”. If you turned it into text, the text is kept separately: delete it with the bin beside the text.</li>
+      <li><strong>The whole journal:</strong> Settings, Data, “Delete dreams and history”. This removes your dreams, voice notes and nights saved by earlier versions. It does not remove alarms, sounds or the technical log. End any running session first. A dream still waiting on your Apple Watch will appear in the Journal when it arrives.</li>
+      <li><strong>An alarm:</strong> open it and tap “Delete alarm”. Technical records of earlier signals, including their names, may remain until you delete the app.</li>
+      <li><strong>Nights saved by earlier versions,</strong> if you have any: their times, the heart rate, breathing and sound estimates recorded then, and your feedback, notes and recordings. Version {site.appVersion} adds no new readings.</li>
+      <li><strong>Your own sounds:</strong> remove them in the sound library. Short copies prepared for alarms may remain until you delete the app.</li>
+      <li><strong>Everything:</strong> delete Lumenoir from your iPhone and your Apple Watch.</li>
+    </ul>
+  </section>
+
+  <section id="permissions">
+    <h2>Permissions</h2>
+    <p>You decide on each of these, and you can change your mind at any time.</p>
+    <ul>
+      <li><strong>Alarms</strong> are needed for signals on iPhone. Apple’s alarm system receives the time, name and sound of each signal.</li>
+      <li><strong>Microphone</strong>, on iPhone and Apple Watch, is needed only for recordings.</li>
+      <li><strong>Apple Health</strong>, sleep only, is needed only for the sleep chart.</li>
+      <li><strong>Notifications on Apple Watch</strong> are needed for signals on the watch. They are created on the watch and do not pass through our servers; we have none.</li>
+    </ul>
+    <p>To change alarms or microphone access, open iPhone Settings, Apps, Lumenoir. To change access to sleep data, open the Health app, tap your picture and look under Apps. For notifications on the watch, open the Watch app on your iPhone, then Notifications, Lumenoir. Microphone access on the watch is in the privacy settings of the watch itself.</p>
+  </section>
+
+  <section id="third">
+    <h2>Third parties</h2>
+    <p>We do not sell or share your data, and we give no third party access to it. Data from the app reaches another company in two cases only: when you send a dream to an AI service yourself, and when Apple provides the system features the app relies on. Apple may also share crash reports with developers if you have allowed this in your iPhone’s Analytics settings; that is governed by <a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple’s privacy policy</a>.</p>
+    <p>If you use a test version through TestFlight, Apple also gives us crash reports, basic usage data and any feedback you send, as explained in TestFlight.</p>
+    <p>If you write to us for support, we receive your address and whatever you choose to tell us. We use it only to answer you.</p>
+  </section>
+
+  <section id="website">
+    <h2>This website</h2>
+    <p>This site sets no cookies and has no analytics, advertising, forms or embedded content from other companies. Its fonts and images are served from the same place as its pages.</p>
+    <p>The site is hosted on GitHub Pages. GitHub records the IP addresses of visitors for security purposes, as described in its <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" rel="noopener">notes on GitHub Pages</a> and its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">privacy statement</a>. We do not receive those records.</p>
+  </section>
+
+  <section id="changes">
+    <h2>Changes</h2>
+    <p>When the app or the law changes, we will update this page and the date at the top. If a change affects how your data is used, we will say so in the app’s release notes.</p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>Questions about privacy are welcome.</p>
+    <Contact />
+  </section>
+</Document>

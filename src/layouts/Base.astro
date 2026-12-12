@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import poiret from '../assets/fonts/poiret-one-latin.woff2?url';
+import manrope from '../assets/fonts/manrope-latin.woff2?url';
+import Mark from '../components/Mark.astro';
+import { asset, link, t, type Locale } from '../i18n';
+import { site } from '../site';
+
+interface Props { locale: Locale; title: string; description: string; page?: 'home' | 'privacy' | 'support' | 'none' }
+const { locale, title, description, page = 'none' } = Astro.props;
+const d = t(locale);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(asset('og.jpg'), Astro.site).href;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {page === 'none' ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#010412" />
+    <link rel="icon" href={asset('favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    <link rel="manifest" href={asset('site.webmanifest')} />
+    <link rel="sitemap" href={asset('sitemap-index.xml')} />
+    <link rel="preload" href={poiret} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={manrope} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={d.meta.ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body class={`page-${page}`}>
+    <a class="skip" href="#main">{d.nav.skip}</a>
+    <header class="top">
+      <a class="home" href={link(locale)} aria-label={d.nav.home} aria-current={page === 'home' ? 'page' : undefined}>
+        <span class="sign"><Mark /></span>
+      </a>
+      <nav aria-label={d.nav.label}>
+        <a href={link(locale, 'support/')} aria-current={page === 'support' ? 'page' : undefined}>{d.nav.support}</a>
+        <a href={link(locale, 'privacy/')} aria-current={page === 'privacy' ? 'page' : undefined}>{d.nav.privacy}</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="foot">
+      <div class="legal">
+        <p>{d.footer.medical}</p>
+        <p>{d.footer.trademark}</p>
+      </div>
+      <p>© 2026 {site.developerName ?? site.name}</p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  main { outline: none; }
+  .top { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: max(1.4rem, env(safe-area-inset-top)) var(--edge) 0; font-size: .9375rem; }
+  .home { display: block; padding: .35rem; margin: -.35rem; }
+  .sign { display: block; width: 2.5rem; }
+  nav { display: flex; gap: clamp(1.25rem, 2.4vw, 2.25rem); }
+  nav a { padding: .7rem 0; text-decoration: none; color: var(--pearl); background: linear-gradient(var(--amber), var(--amber)) 0 calc(100% - .5rem) / 0 1px no-repeat; transition: background-size .5s cubic-bezier(.2,.7,.2,1); }
+  nav a:hover, nav a[aria-current] { background-size: 100% 1px; }
+  .foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem 4rem; padding: 2.5rem var(--edge) max(2.25rem, env(safe-area-inset-bottom)); font-size: .8125rem; line-height: 1.6; color: var(--haze); }
+  .legal { max-width: 62ch; display: grid; gap: .5rem; }
+  @media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+    .foot { padding-top: 1.25rem; padding-bottom: 1rem; gap: .25rem 2rem; font-size: .75rem; }
+    .legal { max-width: none; gap: .1rem; }
+  }
+</style>

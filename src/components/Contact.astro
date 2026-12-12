@@ -1,0 +1,10 @@
+---
+import { t, type Locale } from '../i18n';
+import { site } from '../site';
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const d = t(locale).contact;
+---
+{site.contactEmail
+  ? <p>{d.write} <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+  : <p class="gap">{d.missing}</p>}
