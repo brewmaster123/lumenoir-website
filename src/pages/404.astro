@@ -1,15 +1,19 @@
 ---
+/** GitHub Pages serves this one file for every missing address, so it speaks both languages. */
 import Base from '../layouts/Base.astro';
 import { link, t } from '../i18n';
-const d = t('en');
+const d = t('en').notFound;
+const ru = t('ru').notFound;
 ---
-<Base locale="en" title={`${d.notFound.title} · Lumenoir`} description={d.notFound.body}>
+<Base locale="en" title={`${d.title} · Lumenoir`} description={d.body}>
   <section>
-    <h1>{d.notFound.title}</h1>
-    <p>{d.notFound.body} <a href={link('en')}>{d.notFound.link}</a></p>
+    <h1>{d.title}</h1>
+    <p>{d.body} <a href={link('en')}>{d.link}</a></p>
+    <p lang="ru">{ru.body} <a href={link('ru')}>{ru.link}</a></p>
   </section>
 </Base>
 <style>
   section { min-height: 82svh; display: grid; align-content: center; gap: 1.8rem; padding: 8rem var(--edge) 2rem; }
   h1 { font-size: var(--d1); max-width: 12ch; }
+  p + p { margin-top: -1rem; }
 </style>

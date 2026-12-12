@@ -1,0 +1,17 @@
+---
+/** English is what everyone gets first. The choice is a plain link to the same page in the other language: nothing is stored. */
+import { languages, link, paths, t, type Locale, type PageName } from '../i18n';
+interface Props { locale: Locale; page: PageName }
+const { locale, page } = Astro.props;
+---
+<nav class="languages" aria-label={t(locale).nav.language}>
+  {languages.map(({ code, name }) => (
+    <a href={link(code, paths[page])} lang={code} hreflang={code} aria-current={code === locale ? 'true' : undefined}>{name}</a>
+  ))}
+</nav>
+<style>
+  .languages { display: flex; gap: 1.1rem; }
+  a { padding: .7rem 0; text-decoration: none; color: var(--haze); transition: color .3s; }
+  a:hover, a[aria-current] { color: var(--pearl); }
+  a[aria-current] { text-decoration: underline; text-decoration-color: var(--amber); }
+</style>

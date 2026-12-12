@@ -11,8 +11,8 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
-  integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') })],
-  // English lives at the root. A new language gets its own folder: /ru/, /zh/ …
-  i18n: { defaultLocale: 'en', locales: ['en'], routing: { prefixDefaultLocale: false } },
+  integrations: [sitemap({ filter: (page) => !page.endsWith('/404/'), i18n: { defaultLocale: 'en', locales: { en: 'en', ru: 'ru' } } })],
+  // English lives at the root. Every other language has its own folder: /ru/, later /zh/ …
+  i18n: { defaultLocale: 'en', locales: ['en', 'ru'], routing: { prefixDefaultLocale: false } },
   build: { inlineStylesheets: 'always' },
 });

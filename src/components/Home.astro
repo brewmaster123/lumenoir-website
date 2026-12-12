@@ -4,18 +4,17 @@ import Base from '../layouts/Base.astro';
 import Wordmark from './Wordmark.astro';
 import relief from '../assets/art/moon-relief.webp?url';
 import disc from '../assets/art/amber-disc.webp?url';
-import night from '../assets/app/night.png';
-import journal from '../assets/app/journal.png';
-import settings from '../assets/app/settings.png';
-import watch from '../assets/app/watch.png';
 import star from '../assets/art/amber-star.png';
+import type { ImageMetadata } from 'astro';
 import { link, t, type Locale } from '../i18n';
 import { site } from '../site';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const d = t(locale);
-const screens = { night, journal, settings } as const;
+/** The app speaks the language of the page: src/assets/app/<language>/<screen>.png */
+const shots = import.meta.glob<ImageMetadata>('../assets/app/*/*.png', { eager: true, import: 'default' });
+const screen = (name: string) => shots[`../assets/app/${locale}/${name}.png`]!;
 const ld = {
   '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, inLanguage: locale,
   url: new URL(link(locale), Astro.site).href, description: d.meta.description,
@@ -63,7 +62,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
             <p>{room.body}</p>
           </div>
           <div class="room-screen">
-            <Picture src={screens[room.id as keyof typeof screens]} alt={room.alt} formats={['avif', 'webp']} widths={[390, 640, 900]} sizes="(min-width: 800px) 380px, 78vw" quality={72} />
+            <Picture src={screen(room.id)} alt={room.alt} formats={['avif', 'webp']} widths={[390, 640, 900]} sizes="(min-width: 800px) 380px, 78vw" quality={72} />
           </div>
         </article>
       ))}
@@ -80,7 +79,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
         <p>{d.watch.body}</p>
       </div>
       <div class="watch-screen">
-        <Picture src={watch} alt={d.watch.alt} formats={['avif', 'webp']} widths={[396, 792, 1188]} sizes="(min-width: 800px) 300px, 60vw" quality={72} />
+        <Picture src={screen('watch')} alt={d.watch.alt} formats={['avif', 'webp']} widths={[396, 792, 1188]} sizes="(min-width: 800px) 300px, 60vw" quality={72} />
       </div>
     </div>
   </section>
@@ -169,12 +168,13 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
   .opening-text:focus-within, .goodnight:focus-within > * { opacity: 1 !important; }
   .goodnight { position: relative; min-height: 125svh; display: grid; justify-items: center; align-content: end; gap: .9rem; text-align: center; padding: 0 var(--edge) 3svh; }
   .goodnight h2 { font-size: clamp(3.25rem, min(11vw, 20svh), 11rem); line-height: 1; }
+  .goodnight h2:lang(ru) { font-size: clamp(2.5rem, min(8.6vw, 17svh), 9rem); }
   .goodnight .soon { margin-top: .6rem; }
 
   /* ---------- phone and upright tablet ---------- */
   @media (max-aspect-ratio: 1/1), (max-width: 799px) and (min-height: 560px) {
-    .opening { --mark-w: max(9rem, min(calc(100vw - var(--edge) * 2), calc((100svh - 21rem) * 1.575))); }
-    .opening .stage { align-items: start; padding-top: clamp(6rem, 15svh, 9rem); }
+    .opening { --mark-w: max(9rem, min(calc(100vw - var(--edge) * 2), calc((100svh - 22.5rem) * 1.575))); }
+    .opening .stage { align-items: start; padding-top: clamp(7.5rem, 15svh, 9rem); }
     .opening-text { left: var(--edge); right: auto; width: auto; max-width: min(25rem, calc(100vw - var(--edge) * 2)); bottom: max(2rem, env(safe-area-inset-bottom)); }
     .tagline { font-size: 1.875rem; margin-bottom: .7rem; }
     .soon { margin-top: .8rem; }
@@ -197,7 +197,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
   /* ---------- a phone lying on its side ---------- */
   @media (max-height: 559px) and (min-aspect-ratio: 1/1) {
     .signals-text { bottom: 1.4rem; grid-template-columns: max-content minmax(0, 30rem); justify-content: space-between; gap: 2rem; font-size: 1rem; line-height: 1.5; }
-    .signals h2 { font-size: 2.125rem; }
+    .signals h2, .trust h2:lang(ru) { font-size: 2.125rem; }
     .signals-body { gap: .5rem; }
     .goodnight { gap: .3rem; padding-bottom: 0; }
     .goodnight h2 { font-size: clamp(2.75rem, 17svh, 4.5rem); }
