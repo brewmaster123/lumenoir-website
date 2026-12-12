@@ -116,6 +116,63 @@ function start() {
     return out;
   }
 
+  const rooms = { p: 0, turn: 0, at: 0 };
+  const wrist = { p: 0 };
+  let devices: ((time: number) => void) | null = null;
+
+  /** The phone and the watch as objects. They come after everything else; until then, and if anything fails, the flat pictures stay. */
+  async function objects() {
+    const phoneCanvas = document.querySelector<HTMLCanvasElement>('[data-phone3d]');
+    const watchCanvas = document.querySelector<HTMLCanvasElement>('[data-watch3d]');
+    const shots = gsap.utils.toArray<HTMLElement>('[data-room-screen]');
+    const watchShot = document.querySelector<HTMLElement>('[data-watch-screen]');
+    if (!phoneCanvas || !watchCanvas || !watchShot || shots.length < 3) return;
+    const src = (el: HTMLElement) => { const img = el.querySelector('img')!; return img.currentSrc || img.src; };
+    const { createDevice } = await import('./devices');
+    const phone = await createDevice(phoneCanvas, phoneCanvas.dataset.model!, shots.map(src), 0.672 * 1957 / 900);
+    const watch = await createDevice(watchCanvas, watchCanvas.dataset.model!, [src(watchShot)], 0.352 * 1455 / 1188);
+    const roomsEl = $('[data-scene="rooms"]'), watchEl = watchCanvas.parentElement!;
+    const lamps: [number, number, number][] = [[1, 0.72, 0.42], [0.72, 0.8, 1], [1, 0.78, 0.46]];
+    const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] - v) * k) as [number, number, number];
+    let seenPhone = false, seenWatch = false;
+    new IntersectionObserver((es) => es.forEach((e) => { seenPhone = e.isIntersecting; })).observe(roomsEl);
+    new IntersectionObserver((es) => es.forEach((e) => { seenWatch = e.isIntersecting; }), { rootMargin: '20% 0px' }).observe(watchEl);
+    addEventListener('resize', () => { phone.resize(); watch.resize(); });
+    ScrollTrigger.addEventListener('refresh', () => { phone.resize(); watch.resize(); });
+    devices = (time) => {
+      if (seenPhone) {
+        const stage = phoneCanvas.getBoundingClientRect();
+        const p = rooms.p, t = rooms.turn;
+        const t1 = Math.min(t, 1), t2 = Math.max(t - 1, 0);
+        // each room places its screen under its own words; the phone moves from one place to the next as it turns
+        const [r0, r1, r2] = shots.map((el) => el.getBoundingClientRect());
+        const from = t <= 1 ? r0 : r1, to = t <= 1 ? r1 : r2, k = t <= 1 ? t1 : t2;
+        const box = { left: from.left + (to.left - from.left) * k, top: from.top + (to.top - from.top) * k, width: from.width + (to.width - from.width) * k, height: from.height + (to.height - from.height) * k };
+        const lamp = t <= 1 ? mix(lamps[0], lamps[1], t1) : mix(lamps[1], lamps[2], t2);
+        const arrive = 1 - ease(clamp(p / 0.1));
+        phone.draw({
+          x: box.left - stage.left + box.width / 2, y: box.top - stage.top + box.height / 2 + arrive * box.height * 0.12, h: box.height,
+          yaw: -17 + 11 * p - 46 * arrive + 360 * t + Math.sin(time * 0.31) * 1.6 + hand.x * 9,
+          pitch: 2.5 + Math.sin(time * 0.23) * 0.9 + hand.y * 6,
+          roll: Math.sin(time * 0.19) * 0.5,
+          screen: rooms.at, lamp, power: 0.85 + 0.15 * Math.cos(t * Math.PI * 2),
+        });
+      }
+      if (seenWatch) {
+        const stage = watchCanvas.getBoundingClientRect();
+        const box = watchEl.querySelector<HTMLElement>('[data-watch-screen]')!.getBoundingClientRect();
+        watch.draw({
+          x: box.left - stage.left + box.width / 2, y: box.top - stage.top + box.height / 2, h: box.height,
+          yaw: 34 - 52 * ease(clamp(wrist.p * 1.25)) + Math.sin(time * 0.29) * 1.8 + hand.x * 8,
+          pitch: 4 + Math.sin(time * 0.21) * 1 + hand.y * 6,
+          screen: 0, lamp: [1, 0.74, 0.44], power: 0.9,
+        });
+      }
+    };
+    roomsEl.classList.add('has-3d');
+    watchEl.classList.add('has-3d');
+  }
+
   let y = scrollY, last = -1, live = false, idle = 0;
   const hand = { x: 0, y: 0, tx: 0, ty: 0 };
   if (matchMedia('(hover: hover)').matches)
@@ -128,6 +185,7 @@ function start() {
     if (Math.abs(target - y) < 0.3) y = target;
     hand.x += (hand.tx - hand.x) * 0.03;
     hand.y += (hand.ty - hand.y) * 0.03;
+    devices?.(time);
     const still = y === last && Math.abs(hand.tx - hand.x) < 0.002;
     last = y;
     if (target > dark.from && target < dark.to) return; // the rooms and the watch have their own light
@@ -159,16 +217,30 @@ function start() {
       .to('[data-signals-text]', { opacity: 0, duration: 0.12, ease: 'none' }, 0.78)
       .to({}, { duration: 0.1 });
 
-    // each new lamp opens its own room, starting from the lamp itself
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-scene="rooms"]', start: 'top top', end: 'bottom bottom', scrub, invalidateOnRefresh: true } });
-    gsap.utils.toArray<HTMLElement>('[data-room]').slice(1).forEach((room, i) => {
-      const img = room.querySelector<HTMLElement>('.room-screen')!;
-      const at = () => `${img.offsetLeft + img.offsetWidth * (i ? 0.68 : 0.78)}px ${img.offsetTop + img.offsetWidth * (i ? 0.24 : 0.34)}px`;
-      tl.fromTo(room,
-        { clipPath: () => `circle(0px at ${at()})` },
-        { clipPath: () => `circle(${Math.hypot(innerWidth, innerHeight) * 1.05}px at ${at()})`, duration: 1, ease: 'power2.in' }, 0.55 + i * 1.6);
-    });
-    tl.to({}, { duration: 0.55 });
+    // one phone, three rooms: the light changes, the phone turns round and shows the next screen
+    const roomEls = gsap.utils.toArray<HTMLElement>('[data-room]');
+    const texts = roomEls.map((r) => r.querySelector<HTMLElement>('.room-text')!);
+    const sm = (v: number, a: number, b: number) => ease(clamp((v - a) / (b - a)));
+    const setRooms = (p: number) => {
+      rooms.p = p;
+      const t1 = sm(p, 0.3, 0.42), t2 = sm(p, 0.64, 0.76);
+      rooms.turn = t1 + t2;
+      rooms.at = p < 0.36 ? 0 : p < 0.7 ? 1 : 2;
+      roomEls[1].style.opacity = String(t1);
+      roomEls[2].style.opacity = String(t2);
+      roomEls[1].style.visibility = t1 > 0 ? 'visible' : 'hidden';
+      roomEls[2].style.visibility = t2 > 0 ? 'visible' : 'hidden';
+      const seen = [1 - sm(p, 0.27, 0.33), sm(p, 0.39, 0.46) * (1 - sm(p, 0.61, 0.67)), sm(p, 0.73, 0.8)];
+      const gone = [sm(p, 0.27, 0.33), sm(p, 0.61, 0.67), 0];
+      texts.forEach((el, i) => {
+        el.style.opacity = String(seen[i]);
+        el.style.transform = `translate3d(0, ${(1 - seen[i]) * (gone[i] > 0 ? -26 : 26)}px, 0)`;
+      });
+    };
+    setRooms(0);
+    const run = { p: 0 };
+    gsap.to(run, { p: 1, ease: 'none', onUpdate: () => setRooms(run.p), scrollTrigger: { trigger: '[data-scene="rooms"]', start: 'top top', end: 'bottom bottom', scrub } });
+    gsap.to(wrist, { p: 1, ease: 'none', scrollTrigger: { trigger: '[data-watch-screen]', start: 'top bottom', end: 'bottom top', scrub } });
 
     gsap.fromTo('[data-painting]', { yPercent: -7 }, { yPercent: 9, ease: 'none', scrollTrigger: { trigger: '[data-scene="watch"]', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.fromTo('[data-goodnight] > *', { opacity: 0 }, { opacity: 1, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: '[data-goodnight]', start: 'bottom 125%', end: 'max', scrub } });
@@ -199,7 +271,8 @@ function start() {
     console.warn('Lumenoir sky is off:', e);
     hide();
   });
-  if (document.readyState === 'complete') light(); else addEventListener('load', light, { once: true });
+  const later = () => { light(); objects().catch((e) => console.warn('Lumenoir: flat pictures instead of objects', e)); };
+  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); hide(); });
   canvas.addEventListener('webglcontextrestored', () => {
