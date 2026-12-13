@@ -34,6 +34,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
   <canvas class="sky" data-sky data-moon={moon('l')} data-moon-small={moon('s')} data-disc={disc} aria-hidden="true"></canvas>
 
   <section class="opening" data-scene="opening">
+    <span class="stop" aria-hidden="true"></span><span class="stop" aria-hidden="true"></span>
     <div class="stage">
       <h1 class="sr">{site.name}</h1>
       <Wordmark />
@@ -60,6 +61,7 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
   </section>
 
   <section class="rooms" data-scene="rooms" aria-label={d.rooms.label}>
+    <span class="stop" aria-hidden="true"></span><span class="stop" aria-hidden="true"></span><span class="stop" aria-hidden="true"></span>
     <div class="stage">
       {d.rooms.items.map((room, i) => (
         <article class={`room ${room.id}`} data-room={i}>
@@ -235,6 +237,52 @@ const cine = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){docume
     .painting :global(img) { object-position: 24% 0; }
     .watch-in { flex-direction: column; align-items: flex-start; padding-top: 50svh; gap: 2.6rem; }
     .watch-device { width: min(62vw, 17rem); align-self: center; margin: clamp(4.4rem, 12vw, 7rem) 0 2.5rem; }
+  }
+
+  /* ---------- an upright phone: one swipe, one scene (the same condition as in scripts/home.ts) ---------- */
+  .stop { display: none; }
+  @media (max-width: 599px) and (orientation: portrait) {
+    /* Screens are as tall as the window without toolbars; what must be read stays above --bar, where Safari's bar lies. */
+    .opening, .signals, .rooms, .watch, .dawn { --bar: calc(100lvh - 100svh); }
+    .opening { --mark-w: max(9rem, min(calc(100vw - var(--edge) * 2), calc((100svh - 25rem) * 1.575))); }
+    .opening .stage { padding-top: clamp(8.5rem, 20svh, 10.5rem); }
+    :global(html.cine) { scroll-snap-type: y mandatory; }
+    :global(.cine) .stop { display: block; position: absolute; left: 0; width: 1px; height: 100lvh; pointer-events: none; }
+    :global(.cine) .stop:nth-of-type(2) { top: 100lvh; }
+    :global(.cine) .stop:nth-of-type(3) { top: 200lvh; }
+    :global(.cine) :is(.stop, .signals, .watch, .trust) { scroll-snap-align: start; scroll-snap-stop: always; }
+    :global(.cine .foot) { scroll-snap-align: end; scroll-snap-stop: always; }
+    :global(.cine) .opening { height: 200lvh; }
+    :global(.cine) .signals { height: 100lvh; }
+    :global(.cine) .rooms { height: 300lvh; }
+    :global(.cine) :is(.opening, .signals) .stage { height: 100lvh; }
+    :global(.cine) .opening-text { bottom: calc(var(--bar) + max(2rem, 4svh)); }
+    :global(.cine) .cue { bottom: var(--bar); }
+    :global(.cine) .vow { bottom: calc(var(--bar) + 11svh); }
+    :global(.cine) .signals-text { bottom: calc(var(--bar) + 5svh); }
+    :global(.cine) .rooms::before { opacity: var(--veil, 0); }
+    /* the words take what they need, the phone stands whole in what is left */
+    .room { padding-top: 7svh; gap: 1.6rem; }
+    :global(.cine) .room { padding-bottom: calc(var(--bar) + 4.5svh); grid-template-rows: auto minmax(0, 1fr); align-content: stretch; align-items: start; }
+    :global(.cine) .room-screen { height: 100%; max-height: 165vw; width: auto; aspect-ratio: .4599; }
+    .watch { min-height: 100lvh; align-items: start; }
+    .painting { height: 38svh; }
+    .watch-in { padding-top: 28svh; padding-bottom: calc(var(--bar) + 2rem); gap: 0; }
+    .watch h2 { margin-bottom: 1rem; }
+    .watch-device { width: min(48vw, 23svh); margin: clamp(3.4rem, 10svh, 5.5rem) auto 0; }
+    .trust { min-height: 100lvh; padding-bottom: var(--bar); }
+    .goodnight { min-height: 100svh; }
+    /* below the fold of a phone the ring lay on the words; the top corner is free on every screen */
+    :global(.cine) .phase { bottom: auto; top: max(1.1rem, env(safe-area-inset-top)); }
+  }
+
+  /* a small upright phone: the same screens, set a little tighter */
+  @media (max-width: 599px) and (orientation: portrait) and (max-height: 660px) {
+    .room p, .watch p, .signals p, .lead { font-size: 1rem; line-height: 1.5; }
+    .signals-text { gap: 1rem; }
+    .painting { height: 34svh; }
+    .watch-in { padding-top: 22svh; }
+    .watch-device { margin-top: 3rem; }
   }
 
   /* ---------- a phone lying on its side ---------- */

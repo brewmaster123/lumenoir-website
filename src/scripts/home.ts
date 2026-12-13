@@ -13,6 +13,12 @@ const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
 type Frame = { at: number; scene: Scene };
 
+/**
+ * An upright phone is read screen by screen: one swipe, one scene. The page is cut into screens by the
+ * styles of Home.astro (the same condition there), and nothing lags behind the finger.
+ */
+const phoneLike = matchMedia('(max-width: 599px) and (orientation: portrait)');
+
 const root = document.documentElement;
 if (root.classList.contains('cine')) {
   try {
@@ -37,6 +43,8 @@ function start() {
   let home = { x: 0, y: 0, r: 1 };
   let lettersUntil = 0;
   const dark = { from: 0, to: 0 };
+  /** On a phone the signals light up by themselves, one after another, once their screen is there. */
+  const lights = { from: 0, reach: 1, on: 0 };
 
   const box = (el: HTMLElement) => ({ top: el.getBoundingClientRect().top + scrollY, h: el.offsetHeight });
 
@@ -72,13 +80,33 @@ function start() {
     // before dawn: a dark globe, the star still behind it
     const gr = tall ? vh * 0.85 : short ? vw * 1.5 : Math.max(vw * 0.78, vh * 1.2);
     const title = $('[data-goodnight] h2').getBoundingClientRect().top + scrollY - end;
-    const gy = Math.min(vh * 0.4, title - vh * 0.02);
+    const gy = Math.min(vh * 0.4, title - vh * (phoneLike.matches ? 0.065 : 0.02));
     const starR = tall ? vw * 0.06 : Math.min(vw, vh) * 0.048;
     const F: Scene = { ...E, x: vw * 0.5, y: gy + gr + vh * 0.7, r: gr, az: 90, el: -70, lit: 0, sx: vw * 0.5, sy: gy + starR * 3 + vh * 0.7, sr: starR, star: 0, sigOn: 9, drift: 2600 };
     const F2: Scene = { ...F, el: -66, lit: 0.45, y: gy + gr + vh * 0.45, sy: gy + starR * 3 + vh * 0.45 };
     const G: Scene = { ...F, y: gy + gr, sy: gy + starR * 3.5, el: -66, lit: 0.5, star: 0.25, drift: 3000 };
     const H: Scene = { ...G, sy: gy - starR * 2.1, el: short ? -73 : -60, lit: 1, star: 1, drift: 3300 };
 
+    if (phoneLike.matches) {
+      // every screen has its own resting picture, and the whole way between two screens is used
+      const from = w.top, way = Math.max(end - w.top, 1);
+      lettersUntil = o.top + sv;
+      frames = [
+        { at: 0, scene: A },
+        { at: o.top + sv, scene: B },
+        { at: s.top, scene: { ...C2, sigOn: 0 } },
+        { at: s.top + sv * 0.8, scene: { ...E, sigOn: 0 } },
+        { at: from - sv * 0.4, scene: F },
+        { at: from + way * 0.2, scene: F2 },
+        { at: from + way * 0.6, scene: G },
+        { at: end, scene: H },
+      ];
+      dark.from = r.top;
+      dark.to = w.top - vh;
+      lights.from = s.top;
+      lights.reach = sv;
+      return;
+    }
     lettersUntil = o.top + sv * 1.55;
     frames = [
       { at: 0, scene: A },
@@ -117,7 +145,7 @@ function start() {
   }
 
   const meteor = { next: 7, from: -9, x: 0, y: 0 };
-  const rooms = { p: 0, turn: 0, at: 0 };
+  const rooms = { p: 0, turn: 0, at: 0, near: 1 };
   const wrist = { p: 0 };
   let devices: ((time: number) => void) | null = null;
 
@@ -150,7 +178,7 @@ function start() {
         const from = t <= 1 ? r0 : r1, to = t <= 1 ? r1 : r2, k = t <= 1 ? t1 : t2;
         const box = { left: from.left + (to.left - from.left) * k, top: from.top + (to.top - from.top) * k, width: from.width + (to.width - from.width) * k, height: from.height + (to.height - from.height) * k };
         const lamp = t <= 1 ? mix(lamps[0], lamps[1], t1) : mix(lamps[1], lamps[2], t2);
-        const arrive = 1 - ease(clamp(p / 0.1));
+        const arrive = 1 - ease(phoneLike.matches ? clamp((rooms.near - 0.25) / 0.7) : clamp(p / 0.1));
         phone.draw({
           x: box.left - stage.left + box.width / 2, y: box.top - stage.top + box.height / 2 + arrive * box.height * 0.12, h: box.height,
           yaw: -17 + 11 * p - 46 * arrive + 360 * t + Math.sin(time * 0.31) * 1.6 + hand.x * 9,
@@ -178,24 +206,31 @@ function start() {
     }
   }
 
-  let y = scrollY, last = -1, live = false, idle = 0;
+  let y = scrollY, last = -1, live = false, idle = 0, pause = 0;
   const hand = { x: 0, y: 0, tx: 0, ty: 0 };
   if (matchMedia('(hover: hover)').matches)
     addEventListener('pointermove', (e) => { hand.tx = e.clientX / innerWidth - 0.5; hand.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
 
   function tick(time: number, dt: number) {
     const target = scrollY;
-    if (Math.abs(target - y) > innerHeight * 1.5) y = target; // a jump, not a scroll
+    // a finger moves the picture itself; a wheel jumps, so there the camera glides after it
+    if (phoneLike.matches || Math.abs(target - y) > innerHeight * 1.5) y = target;
     y += (target - y) * (1 - Math.exp(-dt / 110));
     if (Math.abs(target - y) < 0.3) y = target;
     hand.x += (hand.tx - hand.x) * 0.03;
     hand.y += (hand.ty - hand.y) * 0.03;
-    devices?.(time);
+    if (phoneLike.matches) rooms.near = 1 + (y - dark.from) / lights.reach;
+    if (!phoneLike.matches || y !== last || ++pause % 2) devices?.(time);
     const still = y === last && Math.abs(hand.tx - hand.x) < 0.002 && (time - meteor.from > 1.7 || time < meteor.from);
     last = y;
     if (target > dark.from && target < dark.to) return; // the rooms and the watch have their own light
     if (still && ++idle % 2) return; // at rest, half the frames are enough
     const s = sample(y);
+    if (phoneLike.matches) {
+      const there = Math.abs(y - lights.from) < lights.reach * 0.12;
+      lights.on = there ? Math.min(lights.on + dt / 620, 9) : y < lights.from - lights.reach * 0.5 ? 0 : lights.on;
+      s.sigOn = lights.on;
+    }
 
     // the letters belong to the same camera as the moon
     const z = s.r / home.r, o = y < lettersUntil ? clamp(1 - (z - 1) / 1.5) : 0;
@@ -222,8 +257,22 @@ function start() {
   }
 
   /** Words come and go with the light, scrubbed by the same scroll. */
-  function words() {
-    const scrub = 0.4;
+  function words(paged: boolean) {
+    const scrub = paged ? true : 0.4;
+    if (paged) {
+      // measured in screens: the words of a scene are whole when its screen stands still
+      gsap.timeline({ scrollTrigger: { trigger: '[data-scene="opening"]', start: 'top top', end: 'bottom top', scrub } })
+        .to('[data-opening-text]', { opacity: 0, y: -60, duration: 0.4, ease: 'none' }, 0)
+        .to('[data-cue]', { opacity: 0, duration: 0.15, ease: 'none' }, 0)
+        .fromTo('[data-vow]', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.5, ease: 'none' }, 0.45)
+        .to('[data-vow]', { opacity: 0, duration: 0.5, ease: 'none' }, 1.15)
+        .to({}, { duration: 0.35 }, 1.65);
+      gsap.timeline({ scrollTrigger: { trigger: '[data-scene="signals"]', start: 'top bottom', end: 'bottom top', scrub } })
+        .fromTo('[data-signals-text]', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'none' }, 0.45)
+        .fromTo('[data-scene="rooms"]', { '--veil': 0 }, { '--veil': 1, duration: 0.25, ease: 'none' }, 1.02)
+        .to('[data-signals-text]', { opacity: 0, duration: 0.5, ease: 'none' }, 1.2)
+        .to({}, { duration: 0.3 }, 1.7);
+    } else {
     gsap.timeline({ scrollTrigger: { trigger: '[data-scene="opening"]', start: 'top top', end: 'bottom bottom', scrub } })
       .to('[data-opening-text]', { opacity: 0, y: -30, duration: 0.12, ease: 'none' }, 0.05)
       .to('[data-cue]', { opacity: 0, duration: 0.05, ease: 'none' }, 0.01)
@@ -233,22 +282,26 @@ function start() {
       .fromTo('[data-signals-text]', { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'none' }, 0.1)
       .to('[data-signals-text]', { opacity: 0, duration: 0.12, ease: 'none' }, 0.78)
       .to({}, { duration: 0.1 });
+    }
 
     // one phone, three rooms: the light changes, the phone turns round and shows the next screen
     const roomEls = gsap.utils.toArray<HTMLElement>('[data-room]');
     const texts = roomEls.map((r) => r.querySelector<HTMLElement>('.room-text')!);
     const sm = (v: number, a: number, b: number) => ease(clamp((v - a) / (b - a)));
+    // where the first change of rooms begins and ends, in three pairs: words go, the phone turns, words come
+    const cut = paged ? [0.02, 0.2, 0.05, 0.45, 0.3, 0.48] : [0.27, 0.33, 0.3, 0.42, 0.39, 0.46];
+    const cut2 = paged ? cut.map((v) => v + 0.5) : [0.61, 0.67, 0.64, 0.76, 0.73, 0.8];
     const setRooms = (p: number) => {
       rooms.p = p;
-      const t1 = sm(p, 0.3, 0.42), t2 = sm(p, 0.64, 0.76);
+      const t1 = sm(p, cut[2], cut[3]), t2 = sm(p, cut2[2], cut2[3]);
       rooms.turn = t1 + t2;
-      rooms.at = p < 0.36 ? 0 : p < 0.7 ? 1 : 2;
+      rooms.at = t1 < 0.5 ? 0 : t2 < 0.5 ? 1 : 2;
       roomEls[1].style.opacity = String(t1);
       roomEls[2].style.opacity = String(t2);
       roomEls[1].style.visibility = t1 > 0 ? 'visible' : 'hidden';
       roomEls[2].style.visibility = t2 > 0 ? 'visible' : 'hidden';
-      const seen = [1 - sm(p, 0.27, 0.33), sm(p, 0.39, 0.46) * (1 - sm(p, 0.61, 0.67)), sm(p, 0.73, 0.8)];
-      const gone = [sm(p, 0.27, 0.33), sm(p, 0.61, 0.67), 0];
+      const seen = [1 - sm(p, cut[0], cut[1]), sm(p, cut[4], cut[5]) * (1 - sm(p, cut2[0], cut2[1])), sm(p, cut2[4], cut2[5])];
+      const gone = [sm(p, cut[0], cut[1]), sm(p, cut2[0], cut2[1]), 0];
       texts.forEach((el, i) => {
         el.style.opacity = String(seen[i]);
         el.style.transform = `translate3d(0, ${(1 - seen[i]) * (gone[i] > 0 ? -26 : 26)}px, 0)`;
@@ -261,7 +314,7 @@ function start() {
 
     // words of the later scenes rise into place as they come up the screen
     for (const sel of ['.watch-text', '.trust'])
-      gsap.fromTo(`${sel} > *`, { opacity: 0, y: 44 }, { opacity: 1, y: 0, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: sel, start: 'top 92%', end: 'top 52%', scrub } });
+      gsap.fromTo(`${sel} > *`, { opacity: 0, y: 44 }, { opacity: 1, y: 0, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: sel, start: paged ? 'top 115%' : 'top 92%', end: paged ? 'top 60%' : 'top 52%', scrub } });
     // the small ring in the corner: how much of the night is behind
     const phase = $('[data-phase]');
     ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { phase.style.setProperty('--p', self.progress.toFixed(4)); phase.classList.toggle('on', self.progress > 0.03 && self.progress < 0.985); } });
@@ -270,7 +323,8 @@ function start() {
   }
 
   compose();
-  words();
+  // turning the phone on its side changes the reading, so the words are set up anew
+  gsap.matchMedia().add({ paged: phoneLike.media, wide: `not all and ${phoneLike.media}` }, (c) => words(!!c.conditions!.paged));
   ScrollTrigger.addEventListener('refresh', () => { sky?.resize(); compose(); last = -1; });
   gsap.ticker.add(tick);
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

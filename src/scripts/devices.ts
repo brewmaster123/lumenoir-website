@@ -178,6 +178,13 @@ export async function createDevice(canvas: HTMLCanvasElement, model: string, pic
   }
   resize();
 
+  // the pictures and the materials go to the graphics card now, not in the middle of the first swipe
+  if (matchMedia('(max-width: 599px)').matches) {
+    for (const t of maps as Texture[]) renderer.initTexture(t);
+    glass.map = maps[0] as Texture;
+    await renderer.compileAsync(scene, camera);
+  }
+
   function draw(p: Pose) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
