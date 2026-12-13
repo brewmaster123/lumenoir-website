@@ -15,6 +15,7 @@ export class Sky {
   private u: Record<string, WebGLUniformLocation | null> = {};
   private dpr = 1;
   private ready = false;
+  private fine = 1;
   private pictures: Blob[] = [];
   private round = 0;
 
@@ -93,10 +94,17 @@ export class Sky {
     this.ready = this.pictures.length === 5;
   }
 
+  /** Fewer pixels from now on, for a phone that cannot keep up; twice at most. */
+  coarser(): void {
+    if (this.fine < 0.65) return;
+    this.fine *= 0.78;
+    this.resize();
+  }
+
   resize(): void {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     // at most ~2.6 million pixels: sharp on a phone, still light on a large display
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / Math.max(w * h, 1)));
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / Math.max(w * h, 1))) * this.fine;
     const W = Math.round(w * this.dpr), H = Math.round(h * this.dpr);
     if (this.canvas.width !== W || this.canvas.height !== H) {
       this.canvas.width = W;
